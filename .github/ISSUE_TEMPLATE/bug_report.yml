@@ -1,0 +1,40 @@
+name: Bug report
+description: Something is not working as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "Thanks for reporting. Please never paste real client names, phone numbers or backup files."
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you see, and what did you expect to see?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open a shipment
+        2. Tap ...
+        3. See ...
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Phone and browser
+      placeholder: "Samsung A14, Chrome 131, installed to home screen"
+    validations:
+      required: true
+  - type: dropdown
+    id: money
+    attributes:
+      label: Does this affect money amounts or balances?
+      options: ["No", "Yes"]
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots or anything else

@@ -1,0 +1,43 @@
+/* Design tokens. Components use these variables only; never hard-code colours.
+   Palette: 60% Fog Grey, 30% Ocean Teal, 10% Coral. See CLAUDE.md "Design system". */
+:root {
+  --fog: #e9ecef;
+  --surface: #ffffff;
+  --teal: #127c80;
+  --teal-dark: #0d5e61;
+  --teal-tint: #e3f2f2;
+  --coral: #f2765e;
+  --coral-dark: #b8442d;
+  --coral-tint: #fdebe7;
+  --ink: #1f2933;
+  --ink-muted: #5b6670;
+  --line: #d5dadf;
+  --ok: #2e7d4f;
+  --ok-tint: #e5f3ea;
+  --warn: #a86a00;
+  --warn-tint: #fdf2dc;
+  --danger: #b3261e;
+
+  --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --fs-caption: 13px;
+  --fs-small: 15px;
+  --fs-body: 17px;
+  --fs-title: 20px;
+  --fs-screen: 24px;
+  --fs-big: 32px;
+
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+
+  --r-card: 16px;
+  --r-control: 12px;
+  --r-pill: 999px;
+  --tap: 48px;
+  --shadow-card: 0 1px 2px rgba(31, 41, 51, 0.06), 0 2px 8px rgba(31, 41, 51, 0.06);
+  --tabbar-h: 64px;
+  --max-w: 560px;
+}
