@@ -5,7 +5,11 @@ import { DEFAULT_FAVOURITES, currencyFromLocale } from '../domain/currency'
 import type { Settings } from '../domain/types'
 import { hashPin } from '../lib/crypto'
 import { requestPersistence } from '../lib/platform'
-import { TextField } from '../ui/components'
+import { clearErrorOnInput, showFirstError } from '../lib/feedback'
+import { BusyButton, TextField } from '../ui/components'
+import { BrowserList } from '../ui/InstallCard'
+import { IconLock } from '../ui/icons'
+import { useToast } from '../ui/toastContext'
 
 export function Setup({ onDone }: { onDone: () => void }) {
   const [name, setName] = useState('')
@@ -13,6 +17,7 @@ export function Setup({ onDone }: { onDone: () => void }) {
   const [pin2, setPin2] = useState('')
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [busy, setBusy] = useState(false)
+  const toast = useToast()
 
   async function submit(e: React.FormEvent) {
     e.preventDefault()
@@ -21,7 +26,7 @@ export function Setup({ onDone }: { onDone: () => void }) {
     if (!/^\d{4,6}$/.test(pin)) errs.pin = 'Your PIN must be 4 to 6 numbers.'
     else if (pin !== pin2) errs.pin2 = 'The two PINs do not match.'
     setErrors(errs)
-    if (Object.keys(errs).length) return
+    if (Object.keys(errs).length) return showFirstError()
     setBusy(true)
     try {
       const h = await hashPin(pin)
@@ -46,8 +51,11 @@ export function Setup({ onDone }: { onDone: () => void }) {
       }
       const persisted = await requestPersistence()
       if (!persisted) settings.backupIntervalDays = 7
+      onDone() // unlock first, so the PIN screen does not flash once settings exist
       await repo.saveSettings(settings)
-      onDone()
+      toast('All set. Welcome!')
+    } catch {
+      toast('Could not save on this device. Check that private browsing is off.', 'error')
     } finally {
       setBusy(false)
     }
@@ -56,19 +64,19 @@ export function Setup({ onDone }: { onDone: () => void }) {
   return (
     <div className="welcome">
       <div className="welcome-top">
-        <h1>Welcome 👋</h1>
+        <h1>Welcome</h1>
         <p style={{ marginTop: 8, opacity: 0.9 }}>Track clients, orders and payments. Free, private, works offline.</p>
       </div>
       <div className="welcome-body">
-        <form className="card stack" onSubmit={submit} noValidate>
-          <TextField label="Business name" value={name} onChange={setName} error={errors.name} autoComplete="organization" placeholder="e.g. Tari's Shein Orders" />
-          <TextField label="Choose a PIN (4 to 6 numbers)" type="password" inputMode="numeric" maxLength={6} value={pin} onChange={(v) => setPin(v.replace(/\D/g, ''))} error={errors.pin} autoComplete="new-password" />
-          <TextField label="Type the PIN again" type="password" inputMode="numeric" maxLength={6} value={pin2} onChange={(v) => setPin2(v.replace(/\D/g, ''))} error={errors.pin2} autoComplete="new-password" />
+        <form className="card stack" onSubmit={submit} onInput={clearErrorOnInput(setErrors)} noValidate>
+          <TextField name="name" label="Business name" value={name} onChange={setName} error={errors.name} autoComplete="organization" placeholder="e.g. Tari's Shein Orders" />
+          <TextField name="pin" label="Choose a PIN (4 to 6 numbers)" type="password" inputMode="numeric" maxLength={6} value={pin} onChange={(v) => setPin(v.replace(/\D/g, ''))} error={errors.pin} autoComplete="new-password" />
+          <TextField name="pin2" label="Type the PIN again" type="password" inputMode="numeric" maxLength={6} value={pin2} onChange={(v) => setPin2(v.replace(/\D/g, ''))} error={errors.pin2} hint={pin.length >= 4 && pin === pin2 ? 'The PINs match.' : undefined} autoComplete="new-password" />
           <p className="notice">There is no way to recover a forgotten PIN. Keep backups (Settings) so you never lose your records.</p>
-          <button className="btn btn-primary" disabled={busy}>{busy ? 'Setting up…' : 'Start'}</button>
+          <BusyButton busy={busy} busyLabel="Setting up…">Start</BusyButton>
         </form>
         <div className="card stack">
-          <p className="small muted">🔒 Your data stays on this phone. No sign-up, no tracking. The PIN locks the app; it does not encrypt the data.</p>
+          <p className="small muted link-row"><IconLock /><span>Your data stays on this device. No sign-up, no tracking. The PIN locks the app; it does not encrypt the data.</span></p>
           <button
             className="btn btn-secondary"
             onClick={() => {
@@ -78,6 +86,10 @@ export function Setup({ onDone }: { onDone: () => void }) {
           >
             Just looking? Try the demo
           </button>
+        </div>
+        <div className="stack" style={{ textAlign: 'center' }}>
+          <p className="small muted">Works in</p>
+          <BrowserList />
         </div>
       </div>
     </div>

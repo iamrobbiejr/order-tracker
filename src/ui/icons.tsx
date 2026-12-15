@@ -25,3 +25,7 @@ export const IconLock = () => <Svg><rect x="4" y="11" width="16" height="10" rx=
 export const IconSearch = () => <Svg><circle cx="11" cy="11" r="7" /><path d="M21 21l-4.3-4.3" /></Svg>
 export const IconBackspace = () => <Svg size={28}><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z" /><path d="M18 9l-6 6M12 9l6 6" /></Svg>
 export const IconMoney = () => <Svg><rect x="2" y="6" width="20" height="12" rx="2" /><circle cx="12" cy="12" r="3" /></Svg>
+export const IconBag = () => <Svg><path d="M5 8h14l1 12H4z" /><path d="M8.5 8V7a3.5 3.5 0 0 1 7 0v1" /></Svg>
+export const IconCheck = () => <Svg><path className="draw" pathLength="24" d="M5 12.5l4.5 4.5L19 7.5" /></Svg>
+export const IconAlert = () => <Svg><circle cx="12" cy="12" r="9" /><path d="M12 7.5v5.5M12 16.5v.01" /></Svg>
+export const IconSave = () => <Svg><path d="M12 3v12" /><path d="M7.5 10.5L12 15l4.5-4.5" /><path d="M4 17v3h16v-3" /></Svg>

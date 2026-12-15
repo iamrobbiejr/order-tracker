@@ -9,7 +9,7 @@ import { clientCredit, summariseOrders } from '../domain/calc'
 import { formatMoney } from '../domain/money'
 import { formatDate, shareText } from '../lib/platform'
 import { Card, ConfirmSheet, EmptyState, Header, Kv, Loading, Money, PayPill, StatusPill } from '../ui/components'
-import { IconEdit, IconShare } from '../ui/icons'
+import { IconEdit, IconSearch, IconShare } from '../ui/icons'
 import { useSafe } from '../ui/toastContext'
 
 export function ClientDetail() {
@@ -20,7 +20,7 @@ export function ClientDetail() {
   const [confirmCredit, setConfirmCredit] = useState(false)
   if (!snap) return (<><Header title="Client" back="/clients" /><Loading /></>)
   const client = snap.clients.find((c) => c.id === id)
-  if (!client) return (<><Header title="Client" back="/clients" /><main className="main"><EmptyState emoji="🔍" title="Client not found" /></main></>)
+  if (!client) return (<><Header title="Client" back="/clients" /><main className="main"><EmptyState icon={<IconSearch />} title="Client not found" /></main></>)
 
   const shipments = new Map(snap.shipments.map((s) => [s.id, s]))
   const all = summariseOrders(snap.orders, snap.adjustments, snap.allocations)

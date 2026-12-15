@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { repo } from '../data'
 import type { Settings } from '../domain/types'
 import { verifyPin } from '../lib/crypto'
+import { buzz } from '../lib/feedback'
 import { Sheet, TextField } from '../ui/components'
 import { IconBackspace, IconLock } from '../ui/icons'
 
@@ -27,6 +28,7 @@ export function Lock({ settings, onUnlock }: { settings: Settings; onUnlock: () 
   const [msg, setMsg] = useState('')
   const [checking, setChecking] = useState(false)
   const [now, setNow] = useState(() => Date.now())
+  const [misses, setMisses] = useState(0)
   const [forgot, setForgot] = useState(false)
   const [erase, setErase] = useState('')
   const fails = readFails()
@@ -51,12 +53,15 @@ export function Lock({ settings, onUnlock }: { settings: Settings; onUnlock: () 
     writeFails({ count, until: Date.now() + lockoutMs(count) })
     setNow(Date.now())
     setPin('')
+    setMisses((m) => m + 1)
+    buzz('error')
     setMsg(count >= 5 ? 'Too many tries. Please wait.' : 'Wrong PIN. Try again.')
   }
 
   function press(d: string) {
     if (checking || waitMs > 0) return
     setMsg('')
+    buzz('tap')
     const next = (pin + d).slice(0, 6)
     setPin(next)
     // PIN length is not stored (that would help a guesser), so check at 6 digits or when OK is tapped.
@@ -69,7 +74,7 @@ export function Lock({ settings, onUnlock }: { settings: Settings; onUnlock: () 
       <IconLock />
       <h1>{settings.businessName}</h1>
       <p>Enter your PIN</p>
-      <div className="dots" aria-label={`${pin.length} digits entered`}>
+      <div key={misses} className={`dots ${misses && !pin ? 'wrong' : ''} ${checking ? 'checking' : ''}`} role="img" aria-label={`${pin.length} digits entered`}>
         {Array.from({ length: Math.max(4, pin.length) }, (_, i) => <span key={i} className={`dot ${i < pin.length ? 'on' : ''}`} />)}
       </div>
       <p className="msg" role="alert">{waitMs > 0 ? `Too many tries. Wait ${Math.ceil(waitMs / 1000)} seconds.` : checking ? 'Checking…' : msg}</p>

@@ -4,15 +4,17 @@ import type { Client } from '../domain/types'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { repo } from '../data'
 import { useSnapshot } from '../app/useSnapshot'
-import { Card, ConfirmSheet, EmptyState, Header, Loading, TextArea, TextField } from '../ui/components'
-import { useSafe } from '../ui/toastContext'
+import { BusyButton, Card, ConfirmSheet, EmptyState, Header, Loading, TextArea, TextField } from '../ui/components'
+import { IconSearch } from '../ui/icons'
+import { showFirstError } from '../lib/feedback'
+import { useSafe, useSave } from '../ui/toastContext'
 
 export function ClientForm() {
   const { id } = useParams()
   const snap = useSnapshot()
   if (!snap) return (<><Header title="Client" back /><Loading /></>)
   const existing = id ? snap.clients.find((c) => c.id === id) : undefined
-  if (id && !existing) return (<><Header title="Client" back /><main className="main"><EmptyState emoji="🔍" title="Client not found" /></main></>)
+  if (id && !existing) return (<><Header title="Client" back /><main className="main"><EmptyState icon={<IconSearch />} title="Client not found" /></main></>)
   return <ClientFormInner key={id ?? 'new'} snap={snap} existing={existing} />
 }
 
@@ -21,6 +23,7 @@ function ClientFormInner({ snap, existing }: { snap: Snapshot; existing?: Client
   const [params] = useSearchParams()
   const navigate = useNavigate()
   const safe = useSafe()
+  const { save: submit, busy } = useSave()
   const [name, setName] = useState(existing?.name ?? '')
   const [phone, setPhone] = useState(existing?.phone ?? '')
   const [notes, setNotes] = useState(existing?.notes ?? '')
@@ -29,10 +32,16 @@ function ClientFormInner({ snap, existing }: { snap: Snapshot; existing?: Client
 
   async function save(e: React.FormEvent) {
     e.preventDefault()
-    if (!name.trim()) return setError('Please enter a name or nickname.')
+    if (!name.trim()) {
+      setError('Please enter a name or nickname.')
+      return showFirstError()
+    }
     const duplicate = snap.clients.find((c) => c.id !== id && c.name.trim().toLowerCase() === name.trim().toLowerCase())
-    if (duplicate && !error) return setError(`You already have a client called ${duplicate.name}. Tap Save again to add another one.`)
-    const newId = await safe(() => repo.saveClient({ ...(existing ?? {}), id, name: name.trim(), phone: phone.trim() || undefined, notes: notes.trim() || undefined }), 'Client saved')
+    if (duplicate && !error) {
+      setError(`You already have a client called ${duplicate.name}. Tap Save again to add another one.`)
+      return showFirstError()
+    }
+    const newId = await submit(() => repo.saveClient({ ...(existing ?? {}), id, name: name.trim(), phone: phone.trim() || undefined, notes: notes.trim() || undefined }), 'Client saved')
     if (!newId) return
     // Coming from the order form: go back there with the new client picked.
     const returnTo = params.get('return')
@@ -50,7 +59,7 @@ function ClientFormInner({ snap, existing }: { snap: Snapshot; existing?: Client
             <TextField label="Phone (optional)" type="tel" inputMode="tel" value={phone} onChange={setPhone} hint="Used to send statements on WhatsApp. Include the country code, e.g. +27..." />
             <TextArea label="Notes (optional)" value={notes} onChange={setNotes} hint="Sizes, address, anything useful" />
           </Card>
-          <button className="btn btn-primary">Save client</button>
+          <BusyButton busy={busy}>Save client</BusyButton>
           {existing && <button type="button" className="btn btn-ghost" onClick={() => setConfirm(true)}>Delete client</button>}
         </form>
       </main>

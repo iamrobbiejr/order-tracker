@@ -50,11 +50,12 @@ src/
     dexieRepository.ts  The IndexedDB implementation
     index.ts      Exports the active repository and the `useLive` hook
     backup.ts, csv.ts, demo.ts
-  lib/        Browser helpers: crypto (PIN, backup), photos, share, platform detection, format
-  ui/         Reusable components (components.tsx), icons, toast (useSafe/useToast in toastContext.ts)
+  lib/        Browser helpers: crypto (PIN, backup), photos, share, platform detection, format,
+              install.ts (supported browsers, install steps), feedback.ts (vibration, form errors)
+  ui/         Reusable components (components.tsx), icons, toast (useSave/useSafe/useToast in toastContext.ts)
   screens/    One file per screen
   app/        App shell, routing, lock gate, settings context, statement and credit helpers
-  styles/     tokens.css and global.css
+  styles/     tokens.css, global.css, motion.css (all animation), fonts.css (bundled Manrope)
 ```
 
 ## Coding rules
@@ -112,40 +113,52 @@ Never call any of these "revenue" in the UI.
 - Backups are **encrypted by default** with a backup password (AES-GCM, key from PBKDF2), separate from the PIN. A plain backup is allowed with a clear warning.
 - Restore replaces everything, only after confirmation.
 - Demo mode uses a separate database (`order-tracker-demo`) so sample data never mixes with real records.
-- On iPhone Safari, the app asks the user to Add to Home Screen first, because Safari can delete site data after 7 days without a visit and the tab and the installed app keep separate storage. The app calls `navigator.storage.persist()` on setup.
+- On iPhone, in any browser, the app asks the user to Add to Home Screen first, because the browser can delete site data after a period without a visit and the tab and the installed app keep separate storage.
+- Never write copy that names only one browser. Use `SUPPORTED_BROWSERS`, `browserName` and `installSteps` from `src/lib/install.ts`.
+- The app calls `navigator.storage.persist()` on setup.
 - Photos are resized to 1280 px on the long edge, JPEG quality 0.7, before saving.
 
 ## Design system
 
-The look is **simple, calm and friendly**: soft grey background, white rounded cards, one teal brand colour, and coral used sparingly to draw the eye to what matters (money owed, the main action).
+The look is **simple, calm and premium**: soft grey background, white rounded cards, one teal brand colour, and coral used sparingly to draw the eye to what matters (money owed, the main action).
 
 ### Colour (60 / 30 / 10)
 
 | Role | Token | Value | Use |
 | --- | --- | --- | --- |
-| 60% base | `--fog` | `#E9ECEF` | App background |
+| 60% base | `--fog` | `#E8ECEF` | App background |
 | Surface | `--surface` | `#FFFFFF` | Cards, sheets, inputs |
-| 30% brand | `--teal` | `#127C80` | Header, primary buttons, active tab, links |
-| Brand dark | `--teal-dark` | `#0D5E61` | Pressed states, text on fog |
-| Brand tint | `--teal-tint` | `#E3F2F2` | Selected chips, info backgrounds |
+| 30% brand | `--teal` | `#0F5560` | Titles, hero card, primary buttons, active tab, links |
+| Brand dark | `--teal-dark` | `#0A3F48` | Pressed states, text on tint |
+| Brand bright | `--teal-bright` | `#1B7583` | Gradient highlight on hero and lock screen only |
+| Brand tint | `--teal-tint` | `#DFEBED` | Selected chips, info backgrounds |
 | 10% accent | `--coral` | `#F2765E` | Floating add button, "still owed" highlights, badges |
 | Accent text | `--coral-dark` | `#B8442D` | Coral text on white (passes AA) |
-| Ink | `--ink` | `#1F2933` | Body text |
-| Muted ink | `--ink-muted` | `#5B6670` | Secondary text |
-| Line | `--line` | `#D5DADF` | Borders, dividers |
+| Ink | `--ink` | `#14262B` | Body text |
+| Muted ink | `--ink-muted` | `#54646A` | Secondary text |
+| Line | `--line` | `#D6DDE1` | Borders, dividers |
 | Success | `--ok` | `#2E7D4F` | Paid in full |
-| Warning | `--warn` | `#A86A00` | Part paid |
+| Warning | `--warn` | `#8A5600` | Part paid |
 
 Rules: coral is never more than one or two elements per screen. Never put white text on coral at body size (contrast); use `--coral-dark` text on white or ink on coral. Status always pairs colour with a word.
 
 ### Type and spacing
 
-- System font stack (no web fonts, for speed and offline). Base size 17px, line height 1.45.
-- Scale: 13 (caption), 15 (secondary), 17 (body), 20 (card title), 24 (screen title), 32 (big money figure).
-- Money figures use `font-variant-numeric: tabular-nums`.
+- **Manrope** variable font, latin subset (about 25 KB), bundled and cached for offline use, with system fonts as fallback. Never load a font from a CDN. Base size 17px, line height 1.45.
+- Scale: 13 (caption), 15 (secondary), 17 (body), 20 (card title), 24 (screen title), 32 (large headings); the hero total scales from 30 to 42.
+- Money figures use `font-variant-numeric: tabular-nums`, except the hero total (proportional, so large digits sit evenly).
 - Spacing on a 4px grid: 4, 8, 12, 16, 24, 32. Screen padding 16px.
-- Radius: 16px cards, 12px inputs and buttons, 999px pills.
-- Shadow: one soft card shadow only (`--shadow-card`).
+- Radius: 20px cards, 14px inputs, 999px buttons and pills.
+- Shadow: `--shadow-card` for cards, `--shadow-raised` for the hero and floating elements. Nothing else.
+
+### Motion and feedback
+
+- All animation lives in `src/styles/motion.css`, using `--t-fast`, `--t-med` and `--t-slow`. Animate only transform, opacity and colour.
+- Never put a transform on `.app` or `.main`: it breaks the fixed "+" button.
+- Motion must confirm or guide, never delay. `prefers-reduced-motion` switches all of it off.
+- Everything tappable reacts when pressed. Every save shows progress (`BusyButton`) and ends with a toast.
+- Forms: `noValidate`, errors beside the field in plain words, `showFirstError()` on a failed submit, `clearErrorOnInput()` on the form.
+- Use icons from `src/ui/icons.tsx`, not emoji, in the interface. Emoji are fine in WhatsApp statements.
 
 ### Touch and layout
 
@@ -158,7 +171,7 @@ Rules: coral is never more than one or two elements per screen. Never put white 
 
 ### Components
 
-In `src/ui/components.tsx`: `Header`, `Card`, `LinkCard`, `Fab`, `Money`, `Kv` (label/value row), `StatusPill`, `PayPill`, `EmptyState`, `Field`, `TextField`, `MoneyField`, `TextArea`, `SelectField`, `CurrencyField`, `Segmented`, `Sheet` (bottom sheet), `ConfirmSheet`, `Loading`. Buttons are plain `<button>` with the `.btn` classes (`btn-primary`, `btn-secondary`, `btn-ghost`, `btn-danger`, `btn-small`). Wrap any repository call in `useSafe()` so failures show a friendly toast. Reuse these before writing new ones.
+In `src/ui/components.tsx`: `Header`, `Card`, `LinkCard`, `Fab`, `Money`, `CountMoney` (counts up), `BusyButton`, `Kv` (label/value row), `StatusPill`, `PayPill`, `EmptyState`, `Field`, `TextField`, `MoneyField`, `TextArea`, `SelectField`, `CurrencyField`, `Segmented`, `Sheet` (bottom sheet), `ConfirmSheet`, `Loading`. Buttons are plain `<button>` with the `.btn` classes (`btn-primary`, `btn-secondary`, `btn-ghost`, `btn-danger`, `btn-small`). Save forms with `useSave()` (`{ save, busy }`, ignores repeat taps) and wrap other repository calls in `useSafe()`, so failures show a friendly toast. `InstallCard.tsx` holds `BrowserList`, `InstallOffer` and `InstallHelp`. Reuse these before writing new ones.
 
 Edit forms load data in an outer component and pass it to an inner form that initialises `useState` from it (no copying data into state inside effects).
 
@@ -168,7 +181,7 @@ The tokens make these easy to try without touching components. Option A is shipp
 
 | Option | Base | Brand | Accent | Feel |
 | --- | --- | --- | --- | --- |
-| **A. Fog and Ocean (shipped)** | Fog Grey `#E9ECEF` | Ocean Teal `#127C80` | Coral `#F2765E` | Calm, trustworthy, friendly |
+| **A. Fog and Ocean (shipped)** | Fog Grey `#E8ECEF` | Ocean Teal `#0F5560` | Coral `#F2765E` | Calm, trustworthy, friendly |
 | B. Night (dark mode) | Slate `#14191E`, surfaces `#1E252C` | Teal `#3FB5B9` | Coral `#FF8A73` | Low light, battery saving |
 | C. Warm Sand | Sand `#F3EEE7` | Plum `#6B3E75` | Marigold `#F2A93B` | Boutique, fashion-forward |
 | D. High contrast | White `#FFFFFF` | Deep teal `#0B4F52` | Coral dark `#B8442D` | Low vision, bright sunlight |

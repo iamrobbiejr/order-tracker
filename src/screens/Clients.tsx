@@ -5,7 +5,7 @@ import { summariseOrders } from '../domain/calc'
 import { formatMoney } from '../domain/money'
 import { EmptyState, Fab, Header, Loading } from '../ui/components'
 import { initials } from '../lib/format'
-import { IconChevron } from '../ui/icons'
+import { IconChevron, IconUsers } from '../ui/icons'
 
 export function Clients() {
   const snap = useSnapshot()
@@ -35,7 +35,7 @@ export function Clients() {
       <Header title="Clients" sub={`${snap.clients.length} clients`} />
       <main className="main">
         {snap.clients.length === 0 ? (
-          <EmptyState emoji="👋" title="No clients yet" text="Add the people you buy for. A name or nickname is enough.">
+          <EmptyState icon={<IconUsers />} title="No clients yet" text="Add the people you buy for. A name or nickname is enough.">
             <Link to="/clients/new" className="btn btn-primary">Add a client</Link>
           </EmptyState>
         ) : (

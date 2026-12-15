@@ -10,8 +10,10 @@ import { autoAllocate, makeAllocation, type DraftAllocation } from '../domain/al
 import { summariseOrders } from '../domain/calc'
 import { convert, formatMoney, parseMoney, parseRate, toInputString } from '../domain/money'
 import { formatDate, today } from '../lib/platform'
-import { Card, ConfirmSheet, CurrencyField, EmptyState, Header, Kv, Loading, Money, MoneyField, Segmented, SelectField, TextField } from '../ui/components'
-import { useSafe } from '../ui/toastContext'
+import { BusyButton, Card, ConfirmSheet, CurrencyField, EmptyState, Header, Kv, Loading, Money, MoneyField, Segmented, SelectField, TextField } from '../ui/components'
+import { IconSearch } from '../ui/icons'
+import { clearErrorOnInput, showFirstError } from '../lib/feedback'
+import { useSafe, useSave } from '../ui/toastContext'
 
 const METHODS = ['Cash', 'Bank transfer', 'Mobile money', 'Other']
 
@@ -20,7 +22,7 @@ export function PaymentForm() {
   const snap = useSnapshot()
   if (!snap) return (<><Header title="Payment" back /><Loading /></>)
   const existing = id ? snap.payments.find((p) => p.id === id) : undefined
-  if (id && !existing) return (<><Header title="Payment" back /><main className="main"><EmptyState emoji="🔍" title="Payment not found" /></main></>)
+  if (id && !existing) return (<><Header title="Payment" back /><main className="main"><EmptyState icon={<IconSearch />} title="Payment not found" /></main></>)
   return <PaymentFormInner key={id ?? 'new'} snap={snap} existing={existing} />
 }
 
@@ -42,6 +44,7 @@ function PaymentFormInner({ snap, existing }: { snap: Snapshot; existing?: Payme
   const settings = useSettings()
   const navigate = useNavigate()
   const safe = useSafe()
+  const { save: submit, busy } = useSave()
   const base = settings.baseCurrency
   const focusOrder = params.get('order')
   const focusCurrency = snap.shipments.find((s) => s.id === snap.orders.find((o) => o.id === focusOrder)?.shipmentId)?.currency
@@ -124,9 +127,9 @@ function PaymentFormInner({ snap, existing }: { snap: Snapshot; existing?: Payme
       }
     }
     setErrors(errs)
-    if (Object.keys(errs).length) return
+    if (Object.keys(errs).length) return showFirstError()
     const signed = kind === 'refund' ? -amountC : amountC
-    const ok = await safe(
+    const ok = await submit(
       () =>
         repo.savePayment(
           {
@@ -152,15 +155,14 @@ function PaymentFormInner({ snap, existing }: { snap: Snapshot; existing?: Payme
     <>
       <Header title={existing ? 'Edit payment' : kind === 'refund' ? 'Record refund' : 'Record payment'} back />
       <main className="main">
-        <form className="stack" onSubmit={save} noValidate>
+        <form className="stack" onSubmit={save} onInput={clearErrorOnInput(setErrors)} noValidate>
           <Card className="stack">
-            <SelectField label="Client" value={clientId} onChange={(v) => { setClientId(v); setManual(false); setAllocInputs({}) }} options={[{ value: '', label: 'Choose a client' }, ...snap.clients.map((c) => ({ value: c.id, label: c.name }))]} />
-            {errors.client && <p className="small" style={{ color: 'var(--danger)' }}>{errors.client}</p>}
+            <SelectField name="client" error={errors.client} label="Client" value={clientId} onChange={(v) => { setClientId(v); setManual(false); setAllocInputs({}) }} options={[{ value: '', label: 'Choose a client' }, ...snap.clients.map((c) => ({ value: c.id, label: c.name }))]} />
             <Segmented label="Type" value={kind} onChange={setKind} options={[{ value: 'payment', label: 'Money received' }, { value: 'refund', label: 'Refund given' }]} />
             <CurrencyField label="Currency" value={currency} onChange={(c) => { setCurrency(c); setManual(false) }} favourites={settings.favouriteCurrencies} />
-            <MoneyField label={kind === 'refund' ? 'Amount refunded' : 'Amount received'} currency={currency} value={amount} onChange={setAmount} error={errors.amount} />
+            <MoneyField name="amount" label={kind === 'refund' ? 'Amount refunded' : 'Amount received'} currency={currency} value={amount} onChange={setAmount} error={errors.amount} />
             {needsBaseRate && (
-              <TextField label={`Rate: 1 ${currency} = ? ${base}`} inputMode="decimal" value={rateToBase} onChange={setRateToBase} error={errors.rate} hint={baseRate && amountC ? `= ${formatMoney(convert(amountC, baseRate), base)}. The rate is saved with this payment.` : 'The rate you really used. It is saved with this payment.'} />
+              <TextField name="rate" label={`Rate: 1 ${currency} = ? ${base}`} inputMode="decimal" value={rateToBase} onChange={setRateToBase} error={errors.rate} hint={baseRate && amountC ? `= ${formatMoney(convert(amountC, baseRate), base)}. The rate is saved with this payment.` : 'The rate you really used. It is saved with this payment.'} />
             )}
             <TextField label="Date" type="date" value={date} onChange={setDate} />
             <SelectField label="Paid by" value={method} onChange={setMethod} options={(METHODS.includes(method) ? METHODS : [...METHODS, method]).map((m) => ({ value: m, label: m }))} />
@@ -192,7 +194,7 @@ function PaymentFormInner({ snap, existing }: { snap: Snapshot; existing?: Payme
                   </div>
                 )
               })}
-              {errors.alloc && <p className="small" style={{ color: 'var(--danger)', fontWeight: 600 }} role="alert">{errors.alloc}</p>}
+              {errors.alloc && <p className="small reveal" style={{ color: 'var(--danger)', fontWeight: 600 }} role="alert">{errors.alloc}</p>}
               <div>
                 <Kv label="Put on orders"><Money amount={allocated} currency={currency} /></Kv>
                 <Kv label="Kept as credit" total><Money amount={Math.max(0, leftover)} currency={currency} /></Kv>
@@ -201,7 +203,7 @@ function PaymentFormInner({ snap, existing }: { snap: Snapshot; existing?: Payme
           )}
           {kind === 'refund' && <p className="notice info">A refund lowers the client's credit and your Money in. To refund a cancelled order, use “Cancel this order” on the order instead.</p>}
 
-          <button className="btn btn-primary">Save</button>
+          <BusyButton busy={busy}>Save</BusyButton>
           {existing && <button type="button" className="btn btn-ghost" onClick={() => setConfirmDelete(true)}>Delete this {kind}</button>}
         </form>
       </main>

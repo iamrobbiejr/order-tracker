@@ -7,7 +7,7 @@ import { formatMoney } from '../domain/money'
 import { shareText } from '../lib/platform'
 import { EmptyState, Header, Loading } from '../ui/components'
 import { initials } from '../lib/format'
-import { IconShare } from '../ui/icons'
+import { IconCheck, IconShare } from '../ui/icons'
 
 export function WhoOwes() {
   const settings = useSettings()
@@ -20,7 +20,7 @@ export function WhoOwes() {
     <>
       <Header title="Who owes me" sub={debtors.length ? `${debtors.length} clients · ${formatMoney(total, settings.baseCurrency)}` : undefined} back />
       <main className="main">
-        {debtors.length === 0 && <EmptyState emoji="🎉" title="Nobody owes you anything" text="All orders are paid in full." />}
+        {debtors.length === 0 && <EmptyState icon={<IconCheck />} title="Nobody owes you anything" text="All orders are paid in full." />}
         {debtors.map((d) => (
           <div key={d.client.id} className="card row">
             <Link to={`/clients/${d.client.id}`} className="row grow" style={{ textDecoration: 'none', color: 'inherit' }}>

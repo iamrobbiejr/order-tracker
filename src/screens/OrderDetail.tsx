@@ -7,22 +7,24 @@ import { formatMoney, parseMoney } from '../domain/money'
 import { SHIPMENT_STATUSES, STATUS_LABELS, type AdjustmentKind, type Item } from '../domain/types'
 import { compressPhoto } from '../lib/photo'
 import { formatDate, today } from '../lib/platform'
-import { Card, ConfirmSheet, EmptyState, Header, Kv, Loading, Money, MoneyField, PayPill, Segmented, SelectField, Sheet, StatusPill, TextField } from '../ui/components'
-import { IconCamera, IconEdit } from '../ui/icons'
-import { useSafe } from '../ui/toastContext'
+import { BusyButton, Card, ConfirmSheet, EmptyState, Header, Kv, Loading, Money, MoneyField, PayPill, Segmented, SelectField, Sheet, StatusPill, TextField } from '../ui/components'
+import { IconBag, IconCamera, IconEdit, IconSearch } from '../ui/icons'
+import { useSafe, useSave } from '../ui/toastContext'
 
 export function OrderDetail() {
   const { id = '' } = useParams()
   const snap = useSnapshot()
   const navigate = useNavigate()
   const safe = useSafe()
-  const [itemSheet, setItemSheet] = useState<Item | 'new' | null>(null)
+  // n changes on every open, so a sheet always starts from current data but can still slide away.
+  const [itemSheet, setItemSheet] = useState<{ item?: Item; n: number; open: boolean }>({ n: 0, open: false })
+  const openItem = (item?: Item) => setItemSheet((s) => ({ item, n: s.n + 1, open: true }))
   const [adjSheet, setAdjSheet] = useState(false)
-  const [cancelSheet, setCancelSheet] = useState(false)
+  const [cancelSheet, setCancelSheet] = useState({ n: 0, open: false })
   const [confirmDelete, setConfirmDelete] = useState(false)
   if (!snap) return (<><Header title="Order" back /><Loading /></>)
   const order = snap.orders.find((o) => o.id === id)
-  if (!order) return (<><Header title="Order" back /><main className="main"><EmptyState emoji="🔍" title="Order not found" /></main></>)
+  if (!order) return (<><Header title="Order" back /><main className="main"><EmptyState icon={<IconSearch />} title="Order not found" /></main></>)
 
   const shipment = snap.shipments.find((s) => s.id === order.shipmentId)
   const client = snap.clients.find((c) => c.id === order.clientId)
@@ -80,14 +82,14 @@ export function OrderDetail() {
           ) : (
             <button className="btn btn-secondary" onClick={() => safe(() => repo.setOrderStatus(id, shipment?.status ?? 'not_purchased'), 'Order restored')}>Undo cancel (keep adjustments)</button>
           )}
-          {!cancelled && <button className="btn btn-ghost btn-small" onClick={() => setCancelSheet(true)}>Cancel this order</button>}
+          {!cancelled && <button className="btn btn-ghost btn-small" onClick={() => setCancelSheet((s) => ({ n: s.n + 1, open: true }))}>Cancel this order</button>}
         </Card>
 
         <div className="between"><h2 className="section-title">Items and photos</h2></div>
         <Card>
           {items.length === 0 && <p className="muted small">Optional: add the WhatsApp screenshots or a note of what they picked.</p>}
           {items.map((it) => (
-            <button key={it.id} className="list-row" style={{ width: '100%', background: 'none', border: 0, borderBottom: '1px solid var(--line)', textAlign: 'left', cursor: 'pointer' }} onClick={() => setItemSheet(it)}>
+            <button key={it.id} className="list-row row-btn" onClick={() => openItem(it)}>
               <Thumb photoId={it.photoId} />
               <div className="grow">
                 <div style={{ fontWeight: 600 }}>{it.description || 'Photo'}</div>
@@ -95,7 +97,7 @@ export function OrderDetail() {
               </div>
             </button>
           ))}
-          <button className="btn btn-secondary" style={{ marginTop: 12 }} onClick={() => setItemSheet('new')}><IconCamera /> Add item or photo</button>
+          <button className="btn btn-secondary" style={{ marginTop: 12 }} onClick={() => openItem()}><IconCamera /> Add item or photo</button>
         </Card>
 
         <h2 className="section-title">Payments to this order</h2>
@@ -120,9 +122,9 @@ export function OrderDetail() {
         <button className="btn btn-ghost" onClick={() => setConfirmDelete(true)}>Delete order</button>
       </main>
 
-      <ItemSheet key={itemSheet === 'new' ? 'new' : (itemSheet?.id ?? 'none')} open={itemSheet !== null} item={itemSheet === 'new' ? undefined : (itemSheet ?? undefined)} orderId={id} onClose={() => setItemSheet(null)} />
+      <ItemSheet key={`item-${itemSheet.n}`} open={itemSheet.open} item={itemSheet.item} orderId={id} onClose={() => setItemSheet((s) => ({ ...s, open: false }))} />
       <AdjustmentSheet open={adjSheet} onClose={() => setAdjSheet(false)} orderId={id} currency={cur} due={sum.due} paid={sum.paid} />
-      <CancelSheet open={cancelSheet} onClose={() => setCancelSheet(false)} orderId={id} beforePurchase={order.status === 'not_purchased'} paid={sum.paid} balance={sum.balance} currency={cur} />
+      <CancelSheet key={`cancel-${cancelSheet.n}`} open={cancelSheet.open} onClose={() => setCancelSheet((s) => ({ ...s, open: false }))} orderId={id} beforePurchase={order.status === 'not_purchased'} paid={sum.paid} balance={sum.balance} currency={cur} />
       <ConfirmSheet
         open={confirmDelete}
         title="Delete this order?"
@@ -162,12 +164,13 @@ function usePhotoUrl(photoId?: string): string | undefined {
 
 function Thumb({ photoId }: { photoId?: string }) {
   const url = usePhotoUrl(photoId)
-  if (!photoId) return <span className="thumb" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }} aria-hidden="true">🛍️</span>
+  if (!photoId) return <span className="thumb" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }} aria-hidden="true"><IconBag /></span>
   return url ? <img className="thumb" src={url} alt="" /> : <span className="thumb" />
 }
 
 function ItemSheet({ open, item, orderId, onClose }: { open: boolean; item?: Item; orderId: string; onClose: () => void }) {
   const safe = useSafe()
+  const { save: submit, busy: saving } = useSave()
   const [description, setDescription] = useState(item?.description ?? '')
   const [notes, setNotes] = useState(item?.notes ?? '')
   const [photo, setPhoto] = useState<{ blob: Blob; width: number; height: number } | null>(null)
@@ -193,23 +196,26 @@ function ItemSheet({ open, item, orderId, onClose }: { open: boolean; item?: Ite
       </label>
       <TextField label="What is it? (optional)" value={description} onChange={setDescription} placeholder="e.g. Black dress" />
       <TextField label="Size or colour (optional)" value={notes} onChange={setNotes} placeholder="e.g. Size M, black" />
-      <button
-        className="btn btn-primary"
+      <BusyButton
+        type="button"
+        busy={saving}
+        busyLabel="Saving…"
+        className="btn-primary"
         disabled={busy || (!description.trim() && !photo && !item)}
         onClick={async () => {
-          const ok = await safe(() => repo.saveItem({ ...(item ?? {}), id: item?.id, orderId, description: description.trim(), notes: notes.trim() || undefined }, photo ?? undefined), 'Item saved')
+          const ok = await submit(() => repo.saveItem({ ...(item ?? {}), id: item?.id, orderId, description: description.trim(), notes: notes.trim() || undefined }, photo ?? undefined), 'Item saved')
           if (ok) onClose()
         }}
       >
         Save item
-      </button>
-      {item && <button className="btn btn-danger" onClick={() => safe(() => repo.deleteItem(item.id), 'Item removed').then(onClose)}>Remove item</button>}
+      </BusyButton>
+      {item && <button className="btn btn-danger" disabled={saving} onClick={() => submit(() => repo.deleteItem(item.id), 'Item removed').then(onClose)}>Remove item</button>}
     </Sheet>
   )
 }
 
 function AdjustmentSheet({ open, onClose, orderId, currency, due, paid }: { open: boolean; onClose: () => void; orderId: string; currency: string; due: number; paid: number }) {
-  const safe = useSafe()
+  const { save: submit, busy: saving } = useSave()
   const [kind, setKind] = useState<AdjustmentKind>('partial_cancel')
   const [amount, setAmount] = useState('')
   const [note, setNote] = useState('')
@@ -225,13 +231,16 @@ function AdjustmentSheet({ open, onClose, orderId, currency, due, paid }: { open
       </p>
       <MoneyField label="Amount" currency={currency} value={amount} onChange={(v) => { setAmount(v); setError('') }} hint={`At most ${formatMoney(Math.max(0, max), currency)}`} error={error} />
       <TextField label="Note (optional)" value={note} onChange={setNote} />
-      <button
-        className="btn btn-primary"
+      <BusyButton
+        type="button"
+        busy={saving}
+        busyLabel="Saving…"
+        className="btn-primary"
         onClick={async () => {
           const a = parseMoney(amount)
           if (a === null || a <= 0) return setError('Enter an amount.')
           if (a > max) return setError(`This can be at most ${formatMoney(Math.max(0, max), currency)}.`)
-          const ok = await safe(() => repo.addAdjustment({ orderId, kind, amount: a, date: today(), note: note.trim() || undefined }), 'Amount due lowered')
+          const ok = await submit(() => repo.addAdjustment({ orderId, kind, amount: a, date: today(), note: note.trim() || undefined }), 'Amount due lowered')
           if (ok) {
             setAmount('')
             setNote('')
@@ -240,14 +249,14 @@ function AdjustmentSheet({ open, onClose, orderId, currency, due, paid }: { open
         }}
       >
         Save
-      </button>
+      </BusyButton>
     </Sheet>
   )
 }
 
 function CancelSheet({ open, onClose, orderId, beforePurchase, paid, balance, currency }: { open: boolean; onClose: () => void; orderId: string; beforePurchase: boolean; paid: number; balance: number; currency: string }) {
   const snap = useSnapshot()
-  const safe = useSafe()
+  const { save: submit, busy: saving } = useSave()
   const [stage, setStage] = useState<'before_purchase' | 'after_purchase'>(beforePurchase ? 'before_purchase' : 'after_purchase')
   const [money, setMoney] = useState<'refund' | 'credit'>('refund')
   const [method, setMethod] = useState('Cash')
@@ -277,23 +286,26 @@ function CancelSheet({ open, onClose, orderId, beforePurchase, paid, balance, cu
           {balance > 0 ? ` and the rest (${formatMoney(balance, currency)}) is written off.` : '.'} The cost of the items stays in the shipment.
         </p>
       )}
-      <button
-        className="btn btn-danger"
+      <BusyButton
+        type="button"
+        busy={saving}
+        busyLabel="Cancelling…"
+        className="btn-danger"
         onClick={async () => {
-          await safe(
+          const ok = await submit(
             () =>
               repo.cancelOrder(orderId, {
                 stage,
                 date: today(),
                 refund: stage === 'before_purchase' && money === 'refund' && paid > 0 ? { date: today(), method, lines } : undefined,
-              }),
+              }).then(() => true),
             'Order cancelled',
           )
-          onClose()
+          if (ok) onClose()
         }}
       >
         Cancel order
-      </button>
+      </BusyButton>
     </Sheet>
   )
 }

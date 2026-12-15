@@ -5,7 +5,8 @@ import { computeStats, type PeriodStats } from '../domain/calc'
 import { formatMoney } from '../domain/money'
 import { STATUS_LABELS, type OrderStatus } from '../domain/types'
 import { monthLabel } from '../lib/platform'
-import { Card, EmptyState, Header, Loading, Segmented } from '../ui/components'
+import { Card, CountMoney, EmptyState, Header, Loading, Segmented } from '../ui/components'
+import { IconChart } from '../ui/icons'
 
 export function Stats() {
   const settings = useSettings()
@@ -23,12 +24,12 @@ export function Stats() {
       <main className="main">
         <Card className="hero">
           <div className="muted small">Still owed to you today</div>
-          <div className="big-money">{formatMoney(stats.stillOwed, base)}</div>
+          <div className="big-money"><CountMoney amount={stats.stillOwed} currency={base} /></div>
         </Card>
         {stats.missingRates > 0 && <p className="notice">{stats.missingRates} shipment(s) in another currency have no rate to {base}, so they are left out. Add the rate on the shipment.</p>}
         <Segmented label="Show by" value={period} onChange={setPeriod} options={[{ value: 'month', label: 'Month' }, { value: 'year', label: 'Year' }]} />
         {rows.length === 0 ? (
-          <EmptyState emoji="📊" title="No numbers yet" text="Stats appear once you have shipments and payments." />
+          <EmptyState icon={<IconChart />} title="No numbers yet" text="Stats appear once you have shipments and payments." />
         ) : (
           <>
             <Card className="stack">
@@ -89,7 +90,7 @@ function BarChart({ rows, label, currency }: { rows: PeriodStats[]; label: (k: s
       {rows.map((r, i) => {
         const cx = 4 + groupW * i + groupW / 2
         const bar = (v: number, x: number, fill: string) => (
-          <rect x={x} y={Math.min(y(v), y(0))} width={barW} height={Math.max(1, Math.abs(y(v) - y(0)))} rx="4" fill={fill}>
+          <rect className="bar" style={{ transformOrigin: v < 0 ? 'top' : 'bottom', animationDelay: `${120 + i * 60}ms` }} x={x} y={Math.min(y(v), y(0))} width={barW} height={Math.max(1, Math.abs(y(v) - y(0)))} rx="4" fill={fill}>
             <title>{formatMoney(v, currency)}</title>
           </rect>
         )

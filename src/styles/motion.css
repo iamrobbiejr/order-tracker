@@ -1,0 +1,80 @@
+/* All movement lives here so it stays consistent and easy to switch off.
+   Only transform, opacity and colour are animated, to stay smooth on mid-range phones.
+   Never animate .app or .main with transform: it would break the fixed "+" button inside them. */
+
+/* ---------- Tap feedback ---------- */
+.btn, .fab, .chip, .icon-btn, .key, .card-link, .row-btn, .list-row, .tabbar a, .segmented button {
+  transition: transform var(--t-fast) var(--ease-out), background-color var(--t-fast), color var(--t-fast),
+    border-color var(--t-fast), box-shadow var(--t-med) var(--ease-out), opacity var(--t-fast);
+}
+.btn:active:not(:disabled), .chip:active { transform: scale(0.965); }
+.card-link:active { transform: scale(0.98); }
+.icon-btn:active, .key:active, .fab:active { transform: scale(0.92); }
+.row-btn:active, a.list-row:active { opacity: 0.6; }
+@media (hover: hover) {
+  .card-link:hover { box-shadow: var(--shadow-raised); transform: translateY(-2px); }
+  .card-link:hover:active { transform: scale(0.98); }
+  .btn-primary:hover:not(:disabled) { background: var(--teal-dark); }
+  .btn-ghost:hover { background: var(--teal-tint); }
+  .chip:hover { border-color: var(--teal); }
+}
+.input, .select, .textarea { transition: border-color var(--t-fast), box-shadow var(--t-med), background-color var(--t-fast); }
+
+/* ---------- Screens arrive in a soft cascade ---------- */
+.main > *, .main > form > *, .welcome-body > * { animation: rise var(--t-slow) var(--ease-out) backwards; }
+.main > :nth-child(2), .main > form > :nth-child(2), .welcome-body > :nth-child(2) { animation-delay: 45ms; }
+.main > :nth-child(3), .main > form > :nth-child(3), .welcome-body > :nth-child(3) { animation-delay: 90ms; }
+.main > :nth-child(4), .main > form > :nth-child(4) { animation-delay: 135ms; }
+.main > :nth-child(n + 5), .main > form > :nth-child(n + 5) { animation-delay: 180ms; }
+.fab { animation: pop var(--t-slow) var(--ease-spring) 160ms backwards; }
+.empty-icon { animation: pop var(--t-slow) var(--ease-spring) 120ms backwards; }
+.main > .skeleton { animation: fade 200ms 180ms backwards; }
+.skeleton div { animation: pulse 1.3s ease-in-out infinite alternate; }
+
+/* ---------- Navigation and switches ---------- */
+.tab-icon { transition: background-color var(--t-med), transform var(--t-med) var(--ease-spring); }
+.tabbar a.active .tab-icon { transform: translateY(-1px) scale(1.06); }
+.segmented .seg-thumb { transition: transform var(--t-med) var(--ease-out); }
+
+/* ---------- Form feedback ---------- */
+.field .error { animation: drop var(--t-med) var(--ease-out); }
+.input[aria-invalid='true'], .select[aria-invalid='true'] { animation: shake 360ms ease-in-out; }
+.reveal { animation: drop var(--t-med) var(--ease-out); }
+.spinner { animation: spin 0.7s linear infinite; }
+
+/* ---------- Sheets and toasts ---------- */
+.sheet-backdrop { animation: fade var(--t-med) ease-out; }
+.sheet { animation: sheet-in 340ms var(--ease-out); }
+.sheet-backdrop.closing { animation: fade 180ms ease-in reverse forwards; pointer-events: none; }
+.sheet-backdrop.closing .sheet { animation: sheet-out 180ms ease-in forwards; }
+.toast { animation: toast-in 360ms var(--ease-spring); }
+.draw { stroke-dasharray: 24; animation: draw 360ms 140ms ease-out backwards; }
+
+/* ---------- Lock screen ---------- */
+.lock > * { animation: rise var(--t-slow) var(--ease-out) backwards; }
+.lock > .sheet-backdrop { animation: fade var(--t-med) ease-out; }
+.lock > .sheet-backdrop.closing { animation: fade 180ms ease-in reverse forwards; }
+.dot { transition: background-color var(--t-fast), transform var(--t-med) var(--ease-spring); }
+.dot.on { transform: scale(1.18); }
+.lock > .dots.wrong { animation: shake 400ms ease-in-out; }
+.lock > .dots.checking .dot.on { animation: pulse 0.5s ease-in-out infinite alternate; }
+
+/* ---------- Chart ---------- */
+.chart .bar { transform-box: fill-box; animation: grow 620ms var(--ease-out) backwards; }
+
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes drop { from { opacity: 0; transform: translateY(-5px); } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes pop { from { opacity: 0; transform: scale(0.6); } }
+@keyframes pulse { from { opacity: 1; } to { opacity: 0.5; } }
+@keyframes spin { to { transform: rotate(1turn); } }
+@keyframes shake { 20% { transform: translateX(-7px); } 45% { transform: translateX(6px); } 70% { transform: translateX(-4px); } 88% { transform: translateX(2px); } }
+@keyframes sheet-in { from { transform: translateY(100%); } }
+@keyframes sheet-out { to { transform: translateY(100%); } }
+@keyframes toast-in { from { opacity: 0; transform: translate(-50%, 18px) scale(0.94); } }
+@keyframes draw { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
+@keyframes grow { from { transform: scaleY(0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}

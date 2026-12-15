@@ -4,6 +4,25 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- The app names the browsers it works in (Chrome, Safari, Edge, Firefox, Samsung Internet, Opera) and shows install steps for the one being used, on the welcome screen, in Settings and on iPhone.
+- Subtle motion: screens ease in, sheets slide, totals count up, chart bars grow. All of it is off when the phone asks for reduced motion.
+- Tap feedback on buttons, cards, tabs and the PIN keypad, with a light vibration on phones that support it.
+- Form feedback: mistakes are highlighted with a message, the first one is scrolled to and focused, and it clears as soon as it is being fixed. Save buttons show progress and confirm with a message.
+
+### Changed
+
+- New palette: Ocean Teal `#0F5560` and Fog Grey `#E8ECEF`, with matching app icons.
+- New look: Manrope font (bundled, works offline), pill buttons, softer cards and shadows, line icons instead of emoji.
+
+### Fixed
+
+- iPhone users on Chrome, Edge or Firefox were told to use Safari.
+- Text in the "Forgot PIN" sheet was white on white.
+- Tapping Save twice could save a record twice.
+- The cancel sheet could keep an old choice after the order's status changed.
+
 ## [0.1.0] - 2026-12-14
 
 First working version.

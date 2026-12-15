@@ -4,6 +4,7 @@ import { useSnapshot } from '../app/useSnapshot'
 import { summariseOrders, summariseShipment } from '../domain/calc'
 import { formatDate } from '../lib/platform'
 import { EmptyState, Fab, Header, LinkCard, Loading, Money, StatusPill } from '../ui/components'
+import { IconBox } from '../ui/icons'
 
 export function Shipments() {
   const snap = useSnapshot()
@@ -20,7 +21,7 @@ export function Shipments() {
           <input className="input" type="search" placeholder="Search shipments" aria-label="Search shipments" value={q} onChange={(e) => setQ(e.target.value)} />
         )}
         {snap.shipments.length === 0 ? (
-          <EmptyState emoji="📦" title="No shipments yet" text="A shipment is one store purchase, like one Shein cart, with orders for many clients.">
+          <EmptyState icon={<IconBox />} title="No shipments yet" text="A shipment is one store purchase, like one Shein cart, with orders for many clients.">
             <Link to="/shipments/new" className="btn btn-primary">Create a shipment</Link>
           </EmptyState>
         ) : (

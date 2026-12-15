@@ -7,7 +7,8 @@ import { isCurrencyCode } from '../domain/currency'
 import { bpsToInput, parsePercent } from '../domain/money'
 import { hashPin, verifyPin } from '../lib/crypto'
 import { downloadFile, formatDate, isPersisted, requestPersistence, shareOrDownload } from '../lib/platform'
-import { Card, ConfirmSheet, CurrencyField, Header, Segmented, Sheet, TextField } from '../ui/components'
+import { BusyButton, Card, ConfirmSheet, CurrencyField, Header, Segmented, Sheet, TextField } from '../ui/components'
+import { InstallHelp } from '../ui/InstallCard'
 import { useSafe, useToast } from '../ui/toastContext'
 import { backupDue } from '../lib/format'
 
@@ -93,10 +94,10 @@ export function SettingsScreen() {
           </p>
           <button className="btn btn-primary" onClick={() => setSheet('backup')}>Back up now</button>
           <button className="btn btn-secondary" onClick={() => setSheet('restore')}>Restore from a backup</button>
-          <div className="kv small">
+          <div className="between small">
             <span className="muted">Storage</span>
             <span>
-              {persisted === null ? '…' : persisted ? '✅ Protected' : '⚠️ Not protected'}
+              {persisted === null ? '…' : <span className={`pill ${persisted ? 'pill-ok' : 'pill-warn'}`}>{persisted ? 'Protected' : 'Not protected'}</span>}
               {persisted === false && <button className="btn btn-ghost btn-small" onClick={async () => setPersisted(await requestPersistence())}>Protect</button>}
             </span>
           </div>
@@ -122,6 +123,9 @@ export function SettingsScreen() {
             ))}
           </div>
         </Card>
+
+        <h2 className="section-title">Install the app</h2>
+        <Card className="stack"><InstallHelp /></Card>
 
         <h2 className="section-title">Demo and reset</h2>
         <Card className="stack">
@@ -178,9 +182,11 @@ function ChangePinSheet({ open, onClose }: { open: boolean; onClose: () => void 
       <TextField label="Current PIN" type="password" inputMode="numeric" value={current} onChange={(v) => setCurrent(digits(v))} />
       <TextField label="New PIN (4 to 6 numbers)" type="password" inputMode="numeric" value={pin} onChange={(v) => setPin(digits(v))} />
       <TextField label="New PIN again" type="password" inputMode="numeric" value={pin2} onChange={(v) => setPin2(digits(v))} error={error} />
-      <button
-        className="btn btn-primary"
-        disabled={busy}
+      <BusyButton
+        type="button"
+        busy={busy}
+        busyLabel="Saving…"
+        className="btn-primary"
         onClick={async () => {
           if (!/^\d{4,6}$/.test(pin)) return setError('The new PIN must be 4 to 6 numbers.')
           if (pin !== pin2) return setError('The new PINs do not match.')
@@ -197,8 +203,8 @@ function ChangePinSheet({ open, onClose }: { open: boolean; onClose: () => void 
           onClose()
         }}
       >
-        {busy ? 'Saving…' : 'Change PIN'}
-      </button>
+        Change PIN
+      </BusyButton>
     </Sheet>
   )
 }
@@ -226,9 +232,11 @@ function BackupSheet({ open, onClose }: { open: boolean; onClose: () => void }) 
       )}
       <label className="check"><input type="checkbox" checked={photos} onChange={(e) => setPhotos(e.target.checked)} /> Include photos (bigger file)</label>
       {error && <p className="small" style={{ color: 'var(--danger)', fontWeight: 600 }} role="alert">{error}</p>}
-      <button
-        className="btn btn-primary"
-        disabled={busy}
+      <BusyButton
+        type="button"
+        busy={busy}
+        busyLabel="Preparing…"
+        className="btn-primary"
         onClick={async () => {
           if (encrypt && pw.length < 6) return setError('Use a password of at least 6 characters.')
           if (encrypt && pw !== pw2) return setError('The passwords do not match.')
@@ -244,8 +252,8 @@ function BackupSheet({ open, onClose }: { open: boolean; onClose: () => void }) 
           onClose()
         }}
       >
-        {busy ? 'Preparing…' : 'Create backup'}
-      </button>
+        Create backup
+      </BusyButton>
     </Sheet>
   )
 }
@@ -286,9 +294,12 @@ function RestoreSheet({ open, onClose }: { open: boolean; onClose: () => void })
       {text && encrypted && <TextField label="Backup password" type="password" value={pw} onChange={setPw} />}
       {text && <TextField label="Type RESTORE to confirm" value={confirm} onChange={setConfirm} autoCapitalize="characters" />}
       {error && <p className="small" style={{ color: 'var(--danger)', fontWeight: 600 }} role="alert">{error}</p>}
-      <button
-        className="btn btn-danger"
-        disabled={!text || confirm !== 'RESTORE' || busy}
+      <BusyButton
+        type="button"
+        busy={busy}
+        busyLabel="Restoring…"
+        className="btn-danger"
+        disabled={!text || confirm !== 'RESTORE'}
         onClick={async () => {
           if (!text) return
           setBusy(true)
@@ -303,8 +314,8 @@ function RestoreSheet({ open, onClose }: { open: boolean; onClose: () => void })
           }
         }}
       >
-        {busy ? 'Restoring…' : 'Replace my data with this backup'}
-      </button>
+        Replace my data with this backup
+      </BusyButton>
       <p className="caption muted">After restoring, use the PIN that was set when the backup was made.</p>
     </Sheet>
   )

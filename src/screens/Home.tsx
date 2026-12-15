@@ -2,10 +2,11 @@ import { Link } from 'react-router-dom'
 import { useSnapshot } from '../app/useSnapshot'
 import { useSettings } from '../app/settings'
 import { computeStats, summariseOrders, summariseShipment } from '../domain/calc'
-import { formatMoney } from '../domain/money'
 import { backupDue } from '../lib/format'
 import { formatDate, today } from '../lib/platform'
-import { EmptyState, Header, LinkCard, Loading, Money, StatusPill } from '../ui/components'
+import { CountMoney, EmptyState, Header, LinkCard, Loading, Money, StatusPill } from '../ui/components'
+import { InstallOffer } from '../ui/InstallCard'
+import { IconBag, IconBox, IconSave } from '../ui/icons'
 
 export function Home() {
   const settings = useSettings()
@@ -24,12 +25,12 @@ export function Home() {
       <Header title={settings.businessName} sub="Home" />
       <main className="main">
         {backupDue(settings.lastBackupAt, settings.backupIntervalDays) && !empty && (
-          <Link to="/settings" className="notice coral" style={{ textDecoration: 'none', fontWeight: 600 }}>
-            💾 Time for a backup. Your records only live on this phone. Tap to back up now.
+          <Link to="/settings" className="notice coral card-link link-row" style={{ display: 'flex', fontWeight: 600 }}>
+            <IconSave /><span>Time for a backup. Your records only live on this device. Tap to back up now.</span>
           </Link>
         )}
         {empty ? (
-          <EmptyState emoji="🛍️" title="Let's get started" text="Add your first client, then create a shipment for your next store order.">
+          <EmptyState icon={<IconBag />} title="Let's get started" text="Add your first client, then create a shipment for your next store order.">
             <Link to="/clients/new" className="btn btn-primary">Add a client</Link>
             <Link to="/shipments/new" className="btn btn-secondary">Create a shipment</Link>
           </EmptyState>
@@ -37,20 +38,21 @@ export function Home() {
           <>
             <Link to="/owed" className="card hero card-link">
               <div className="muted small">Still owed to you</div>
-              <div className="big-money">{formatMoney(stats.stillOwed, base)}</div>
+              <div className="big-money"><CountMoney amount={stats.stillOwed} currency={base} /></div>
               <div className="small" style={{ marginTop: 8, fontWeight: 700 }}>See who owes me ›</div>
             </Link>
             <div className="stat-grid">
-              <div className="stat"><div className="label">Money in this month</div><div className="value">{formatMoney(thisMonth.moneyIn, base)}</div></div>
-              <div className="stat"><div className="label">Profit this month</div><div className="value">{formatMoney(thisMonth.profit, base)}</div></div>
-              <div className="stat"><div className="label">Billed this month</div><div className="value">{formatMoney(thisMonth.billed, base)}</div></div>
+              <div className="stat"><div className="label">Money in this month</div><div className="value"><CountMoney amount={thisMonth.moneyIn} currency={base} /></div></div>
+              <div className="stat"><div className="label">Profit this month</div><div className="value"><CountMoney amount={thisMonth.profit} currency={base} /></div></div>
+              <div className="stat"><div className="label">Billed this month</div><div className="value"><CountMoney amount={thisMonth.billed} currency={base} /></div></div>
               <div className="stat"><div className="label">Orders on the way</div><div className="value">{waiting}</div></div>
             </div>
+            <InstallOffer />
             <div className="between">
               <h2 className="section-title">Recent shipments</h2>
               <Link to="/shipments" className="small" style={{ fontWeight: 700 }}>See all</Link>
             </div>
-            {snap.shipments.length === 0 && <EmptyState emoji="📦" title="No shipments yet"><Link to="/shipments/new" className="btn btn-primary">Create a shipment</Link></EmptyState>}
+            {snap.shipments.length === 0 && <EmptyState icon={<IconBox />} title="No shipments yet"><Link to="/shipments/new" className="btn btn-primary">Create a shipment</Link></EmptyState>}
             {snap.shipments.slice(0, 3).map((s) => {
               const sum = summariseShipment(s, summaries, snap.shipmentCosts)
               return (

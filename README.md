@@ -4,7 +4,8 @@
 
 - **Free and private.** No sign-up, no server, no tracking. Your data stays on your own phone.
 - **Works offline.** After the first visit it works with no internet at all.
-- **Installs like an app.** Add it to your home screen on Android or iPhone.
+- **Installs like an app.** Add it to your home screen on Android, iPhone or a computer.
+- **Works in your browser.** Chrome, Safari, Edge, Firefox, Samsung Internet and Opera.
 - **Built for real life.** One cart for many clients, deposits in different currencies (USD, ZAR, ZWG and more), cancellations, store coupons and courier fees are all handled.
 
 > The PIN is a lock on the app, not encryption of your data. Anyone with access to the phone's files could read the data. Keep regular backups: there is no server, so a lost phone or cleared browser data cannot be recovered without one.
@@ -144,7 +145,7 @@ create table allocations (
 - No data leaves the device. No analytics, cookies, remote fonts or third-party requests.
 - The PIN is hashed with PBKDF2-SHA-256 (600,000 iterations, random salt). It locks the app; it does not encrypt the stored data, and a 4 to 6 digit PIN can be guessed offline by someone who has the phone's files.
 - Backups are encrypted with AES-GCM using a backup password you choose. Forget that password and the backup cannot be opened.
-- On iPhone, install the app to your Home Screen before you start: Safari may delete website data that has not been opened for 7 days, and a Safari tab and the installed app keep separate data.
+- On iPhone, install the app to your Home Screen before you start, whichever browser you use (Chrome, Safari, Edge, Firefox): the browser may delete website data that has not been opened for a while, and a browser tab and the installed app keep separate data.
 
 Report vulnerabilities as described in [SECURITY.md](SECURITY.md).
 
@@ -154,6 +155,6 @@ Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). The bundled [Manrope](https://github.com/sharanda/manrope) font is under the SIL Open Font License ([notice](public/manrope-font-license.txt)).
 
 Order Tracker is an independent project and is not affiliated with Shein, Takealot, Temu, Amazon, AliExpress or WhatsApp.

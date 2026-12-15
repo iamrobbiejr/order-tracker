@@ -3,7 +3,7 @@
 import { writeFileSync } from 'node:fs'
 import { deflateSync } from 'node:zlib'
 
-const TEAL = [0x12, 0x7c, 0x80], WHITE = [255, 255, 255], CORAL = [0xf2, 0x76, 0x5e]
+const TEAL = [0x0f, 0x55, 0x60], WHITE = [255, 255, 255], CORAL = [0xf2, 0x76, 0x5e]
 
 function crc32(buf) {
   let c, crc = 0xffffffff
