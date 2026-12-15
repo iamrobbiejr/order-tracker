@@ -62,6 +62,8 @@ The user guide lives in `public/guide.html`, with its pictures in `public/guide/
 
 **When a screen, label or flow changes:** update the guide's words, then retake the pictures and the PDF with `scripts/make-guide-shots.mjs` and `scripts/make-guide-pdf.mjs` (the first one explains the setup). Rebuild between the two.
 
+**Icons:** never edit the image files in `public/` by hand. Change the drawing in `scripts/make-icons.mjs` and run `npm run icons`; it also writes the iPhone launch screen tags in `index.html`. Keep artwork in maskable icons inside the central 80%.
+
 **Releases:** bump `version` in `package.json` and `package-lock.json`, move "Unreleased" in the changelog, and update the version named at the end of the guide. `AppVersion` shows the number in the app.
 
 ## Coding rules

@@ -4,6 +4,15 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- App icons for every case: Android round and themed icons, `favicon.ico` for older browsers, iPhone and iPad launch screens, and a picture for shared links.
+- Screenshots in the install dialog on Android and computers.
+
+### Changed
+
+- Sharper, centred app icon with a soft teal gradient.
+
 ## [0.2.0] - 2026-12-15
 
 ### Added

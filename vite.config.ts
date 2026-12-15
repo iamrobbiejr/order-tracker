@@ -23,16 +23,30 @@ export default defineConfig({
         background_color: '#E8ECEF',
         display: 'standalone',
         orientation: 'portrait',
+        id: base,
+        categories: ['business', 'finance', 'productivity'],
         start_url: base,
         scope: base,
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
-          { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          { src: 'icon-maskable-192.png', sizes: '192x192', type: 'image/png', purpose: 'maskable' },
+          { src: 'icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          { src: 'icon-monochrome-512.png', sizes: '512x512', type: 'image/png', purpose: 'monochrome' },
+        ],
+        // Shown in the install dialog on Android and computers.
+        screenshots: [
+          { src: 'guide/home.webp', sizes: '600x1231', type: 'image/webp', form_factor: 'narrow', label: 'See what you are owed at a glance' },
+          { src: 'guide/order.webp', sizes: '600x1231', type: 'image/webp', form_factor: 'narrow', label: 'Your fee is worked out for you' },
+          { src: 'guide/owed.webp', sizes: '600x1231', type: 'image/webp', form_factor: 'narrow', label: 'Who owes you, biggest first' },
+          { src: 'guide/stats.webp', sizes: '600x1231', type: 'image/webp', form_factor: 'narrow', label: 'Money in and profit by month' },
+          { src: 'guide/wide.webp', sizes: '1280x800', type: 'image/webp', form_factor: 'wide', label: 'Works on a computer too' },
         ],
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,webp,ico,webmanifest,woff2}'],
+        // Only needed while installing or sharing, so not worth everyone's data.
+        globIgnores: ['splash/**', 'social-preview.png', 'guide/wide.webp'],
         navigateFallback: 'index.html',
       },
     }),

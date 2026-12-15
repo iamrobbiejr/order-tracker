@@ -116,6 +116,16 @@ await page.keyboard.press('Escape')
 await go(page, '/')
 await shot(page, 'home')
 
+// The wide picture in the computer install dialog
+const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, locale: 'en-ZA', reducedMotion: 'reduce', serviceWorkers: 'block' })
+const desk = await ctx.newPage()
+await desk.goto(url)
+await tap(desk, 'Just looking? Try the demo')
+await desk.getByText('Still owed to you').waitFor()
+await desk.addStyleTag({ content: '.demo-banner { display: none !important }' })
+await desk.waitForTimeout(500)
+await sharp(await desk.screenshot()).webp({ quality: 82 }).toFile(`${out}/wide.webp`)
+
 await browser.close()
 if (problems.length) {
   console.error('Errors seen in the app:\n' + problems.join('\n'))

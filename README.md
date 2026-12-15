@@ -45,6 +45,8 @@ npm run preview    # serve the build, including the service worker
 
 `dist/` is a static site. It uses hash-based routing, so it works on any static host with no rewrite rules: GitHub Pages, Netlify, Vercel or Cloudflare Pages. If you deploy under a sub-path (for example GitHub Pages at `/order-tracker/`), build with `BASE_PATH=/order-tracker/ npm run build`.
 
+After the first deploy, change `og:image` in `index.html` to the full web address of `social-preview.png`. Most chat apps ignore a relative address, so shared links would show no picture.
+
 ## How the money works
 
 All amounts are stored as whole numbers of cents, so there are no rounding surprises.
