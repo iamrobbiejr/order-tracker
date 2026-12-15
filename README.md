@@ -2,6 +2,8 @@
 
 **A free, offline-first app for personal shoppers.** If you buy from Shein, Takealot, Temu, Amazon or any other online store on behalf of clients, Order Tracker keeps your clients, shipments, orders, deposits, balances and delivery status in one place, and shows how much money came in and how much you made each month.
 
+**Use it now: [iamrobbiejr.github.io/order-tracker](https://iamrobbiejr.github.io/order-tracker/)**
+
 - **Free and private.** No sign-up, no server, no tracking. Your data stays on your own phone.
 - **Works offline.** After the first visit it works with no internet at all.
 - **Installs like an app.** Add it to your home screen on Android, iPhone or a computer.
@@ -45,7 +47,9 @@ npm run preview    # serve the build, including the service worker
 
 `dist/` is a static site. It uses hash-based routing, so it works on any static host with no rewrite rules: GitHub Pages, Netlify, Vercel or Cloudflare Pages. If you deploy under a sub-path (for example GitHub Pages at `/order-tracker/`), build with `BASE_PATH=/order-tracker/ npm run build`.
 
-After the first deploy, change `og:image` in `index.html` to the full web address of `social-preview.png`. Most chat apps ignore a relative address, so shared links would show no picture.
+This repository publishes itself to GitHub Pages: every push to `main` is checked and then deployed by `.github/workflows/deploy.yml`. In a fork, choose **GitHub Actions** under Settings > Pages > Source once.
+
+If you host it somewhere else, change the web address in `index.html` (`og:url` and `og:image`) and in step 1 of `public/guide.html`.
 
 ## How the money works
 

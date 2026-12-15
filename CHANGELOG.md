@@ -7,6 +7,7 @@ All notable changes to this project are documented here. The format follows [Kee
 ### Added
 
 - App icons for every case: Android round and themed icons, `favicon.ico` for older browsers, iPhone and iPad launch screens, and a picture for shared links.
+- The app is online at https://iamrobbiejr.github.io/order-tracker/, published automatically from `main`.
 - Screenshots in the install dialog on Android and computers.
 
 ### Changed
