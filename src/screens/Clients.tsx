@@ -32,7 +32,7 @@ export function Clients() {
 
   return (
     <>
-      <Header title="Clients" sub={`${snap.clients.length} clients`} />
+      <Header title="Clients" sub={`${snap.clients.length} ${snap.clients.length === 1 ? 'client' : 'clients'}`} />
       <main className="main">
         {snap.clients.length === 0 ? (
           <EmptyState icon={<IconUsers />} title="No clients yet" text="Add the people you buy for. A name or nickname is enough.">

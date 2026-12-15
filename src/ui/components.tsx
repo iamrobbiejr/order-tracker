@@ -21,10 +21,20 @@ export function Header({ title, sub, back, action }: { title: string; sub?: stri
           <h1>{title}</h1>
           {sub && <div className="sub ellipsis">{sub}</div>}
         </div>
-        {action}
+        {action ?? <AppVersion />}
       </div>
     </header>
   )
+}
+
+/** The app's version, shown in the top right corner. `floating` pins it there on screens without a header. */
+export function AppVersion({ floating }: { floating?: boolean }) {
+  return <span className={`version ${floating ? 'floating' : ''}`} aria-label={`App version ${__APP_VERSION__}`}>v{__APP_VERSION__}</span>
+}
+
+/** Opens the user guide (public/guide.html) in its own tab, so the app stays unlocked behind it. */
+export function GuideLink({ className = 'btn btn-secondary' }: { className?: string }) {
+  return <a className={className} href={`${import.meta.env.BASE_URL}guide.html`} target="_blank" rel="noopener">How to use the app</a>
 }
 
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {

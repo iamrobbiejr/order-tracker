@@ -7,7 +7,7 @@ import { isCurrencyCode } from '../domain/currency'
 import { bpsToInput, parsePercent } from '../domain/money'
 import { hashPin, verifyPin } from '../lib/crypto'
 import { downloadFile, formatDate, isPersisted, requestPersistence, shareOrDownload } from '../lib/platform'
-import { BusyButton, Card, ConfirmSheet, CurrencyField, Header, Segmented, Sheet, TextField } from '../ui/components'
+import { BusyButton, Card, ConfirmSheet, CurrencyField, GuideLink, Header, Segmented, Sheet, TextField } from '../ui/components'
 import { InstallHelp } from '../ui/InstallCard'
 import { useSafe, useToast } from '../ui/toastContext'
 import { backupDue } from '../lib/format'
@@ -33,6 +33,12 @@ export function SettingsScreen() {
     <>
       <Header title="Settings" sub={settings.businessName} />
       <main className="main">
+        <Card className="stack">
+          <h2 className="card-title">Need a hand?</h2>
+          <p className="small muted">A short guide with pictures, from your first client to your monthly profit.</p>
+          <GuideLink />
+        </Card>
+
         <h2 className="section-title">Business</h2>
         <Card className="stack">
           <TextField label="Business name" value={name} onChange={setName} onBlur={() => name.trim() && name !== settings.businessName && update({ businessName: name.trim() })} hint="Shown at the top and on statements." />

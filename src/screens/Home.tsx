@@ -4,7 +4,7 @@ import { useSettings } from '../app/settings'
 import { computeStats, summariseOrders, summariseShipment } from '../domain/calc'
 import { backupDue } from '../lib/format'
 import { formatDate, today } from '../lib/platform'
-import { CountMoney, EmptyState, Header, LinkCard, Loading, Money, StatusPill } from '../ui/components'
+import { CountMoney, EmptyState, GuideLink, Header, LinkCard, Loading, Money, StatusPill } from '../ui/components'
 import { InstallOffer } from '../ui/InstallCard'
 import { IconBag, IconBox, IconSave } from '../ui/icons'
 
@@ -33,6 +33,7 @@ export function Home() {
           <EmptyState icon={<IconBag />} title="Let's get started" text="Add your first client, then create a shipment for your next store order.">
             <Link to="/clients/new" className="btn btn-primary">Add a client</Link>
             <Link to="/shipments/new" className="btn btn-secondary">Create a shipment</Link>
+            <GuideLink className="btn btn-ghost" />
           </EmptyState>
         ) : (
           <>
@@ -58,7 +59,7 @@ export function Home() {
               return (
                 <LinkCard key={s.id} to={`/shipments/${s.id}`}>
                   <div className="between"><strong className="ellipsis">{s.name}</strong><StatusPill status={s.status} /></div>
-                  <div className="small muted">{s.platform} · {formatDate(s.purchaseDate)} · {sum.activeOrders} orders</div>
+                  <div className="small muted">{s.platform} · {formatDate(s.purchaseDate)} · {sum.activeOrders} {sum.activeOrders === 1 ? 'order' : 'orders'}</div>
                   {sum.stillOwed > 0 && <div className="small">Still owed <Money className="owed" amount={sum.stillOwed} currency={s.currency} /></div>}
                 </LinkCard>
               )

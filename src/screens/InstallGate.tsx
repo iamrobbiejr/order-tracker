@@ -1,5 +1,6 @@
 import { setDemoMode } from '../data'
 import { browserName, installSteps } from '../lib/install'
+import { AppVersion, GuideLink } from '../ui/components'
 import { BrowserList } from '../ui/InstallCard'
 
 /** Shown on iPhone and iPad, in any browser, before setup. */
@@ -7,6 +8,7 @@ export function InstallGate({ onContinue }: { onContinue: () => void }) {
   const browser = browserName()
   return (
     <div className="welcome">
+      <AppVersion floating />
       <div className="welcome-top">
         <h1>Add the app to your Home Screen</h1>
         <p style={{ marginTop: 8, opacity: 0.9 }}>It takes a few seconds and keeps your records safe</p>
@@ -27,6 +29,7 @@ export function InstallGate({ onContinue }: { onContinue: () => void }) {
           Try the demo first
         </button>
         <button className="btn btn-ghost" onClick={onContinue}>Set up in {browser} anyway</button>
+        <GuideLink className="btn btn-ghost" />
         <div className="stack" style={{ textAlign: 'center' }}>
           <p className="small muted">Works in</p>
           <BrowserList />

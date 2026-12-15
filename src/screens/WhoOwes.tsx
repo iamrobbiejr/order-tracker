@@ -18,7 +18,7 @@ export function WhoOwes() {
   const total = debtors.reduce((s, d) => s + d.owedInBase, 0)
   return (
     <>
-      <Header title="Who owes me" sub={debtors.length ? `${debtors.length} clients · ${formatMoney(total, settings.baseCurrency)}` : undefined} back />
+      <Header title="Who owes me" sub={debtors.length ? `${debtors.length} ${debtors.length === 1 ? 'client' : 'clients'} · ${formatMoney(total, settings.baseCurrency)}` : undefined} back />
       <main className="main">
         {debtors.length === 0 && <EmptyState icon={<IconCheck />} title="Nobody owes you anything" text="All orders are paid in full." />}
         {debtors.map((d) => (

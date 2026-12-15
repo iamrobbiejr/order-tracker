@@ -30,7 +30,7 @@ export function Shipments() {
             return (
               <LinkCard key={s.id} to={`/shipments/${s.id}`}>
                 <div className="between"><strong className="ellipsis">{s.name}</strong><StatusPill status={s.status} /></div>
-                <div className="small muted">{s.platform} · {formatDate(s.purchaseDate)} · {sum.activeOrders} orders</div>
+                <div className="small muted">{s.platform} · {formatDate(s.purchaseDate)} · {sum.activeOrders} {sum.activeOrders === 1 ? 'order' : 'orders'}</div>
                 <div className="between small" style={{ marginTop: 6 }}>
                   <span>Profit <Money amount={sum.profit} currency={s.currency} className={sum.profit < 0 ? 'owed' : 'okc'} /></span>
                   {sum.stillOwed > 0 && <span>Owed <Money amount={sum.stillOwed} currency={s.currency} className="owed" /></span>}

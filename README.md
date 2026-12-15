@@ -25,6 +25,10 @@
 - **Backup and restore** (encrypted by default) and **CSV export**, with a backup reminder.
 - **Demo mode** with sample data, kept completely separate from real data.
 
+## User guide
+
+A step-by-step guide with pictures is built into the app ("How to use the app" in Settings): the page is [public/guide.html](public/guide.html) and the PDF to share is [public/order-tracker-guide.pdf](public/order-tracker-guide.pdf).
+
 ## Quick start (developers)
 
 Requirements: Node.js 20 or newer.

@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How to use Order Tracker</title>
+<meta name="description" content="A simple picture guide to Order Tracker: clients, shipments, orders, payments, profit and backups.">
+<meta name="theme-color" content="#0F5560">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+/* Standalone page: same palette as src/styles/tokens.css. The print rules at the end make the PDF. */
+@font-face { font-family: 'Manrope Guide'; src: url('guide/manrope.woff2') format('woff2'); font-weight: 200 800; font-display: swap; }
+:root {
+  --fog: #e8ecef; --surface: #fff; --teal: #0f5560; --teal-dark: #0a3f48; --teal-bright: #1b7583; --teal-tint: #dfebed;
+  --coral: #f2765e; --coral-dark: #b8442d; --coral-tint: #fdebe7; --ink: #14262b; --muted: #54646a; --line: #d6dde1;
+  --shadow: 0 1px 2px rgba(10,63,72,.05), 0 8px 24px -12px rgba(10,63,72,.16);
+}
+* { box-sizing: border-box; margin: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: 76px; -webkit-text-size-adjust: 100%; }
+body { font: 500 17px/1.55 'Manrope Guide', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: var(--ink); background: var(--fog); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+a { color: var(--teal); }
+a:focus-visible, summary:focus-visible { outline: 3px solid var(--coral); outline-offset: 3px; border-radius: 8px; }
+h1, h2, h3 { line-height: 1.15; letter-spacing: -.02em; text-wrap: balance; }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+
+.hero { color: #fff; background: radial-gradient(70% 110% at 85% 0%, var(--teal-bright), transparent 70%), var(--teal); overflow: hidden; }
+.hero .wrap { display: grid; grid-template-columns: 1.15fr 1fr; gap: 40px; align-items: center; padding-top: calc(env(safe-area-inset-top) + 56px); }
+.hero h1 { font-size: clamp(38px, 6vw, 62px); font-weight: 800; }
+.hero p { margin-top: 18px; font-size: 19px; max-width: 34em; color: rgba(255,255,255,.88); }
+.brand { display: flex; align-items: center; gap: 12px; font-weight: 800; margin-bottom: 28px; }
+.brand img { width: 44px; height: 44px; border-radius: 12px; }
+.brand span { font-weight: 600; opacity: .8; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 28px 0 56px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 24px; border-radius: 999px; font-weight: 700; text-decoration: none; transition: transform .14s, background-color .14s; }
+.btn:active { transform: scale(.965); }
+.btn-light { background: #fff; color: var(--teal); }
+.btn-line { color: #fff; border: 1.5px solid rgba(255,255,255,.5); }
+.hero .phone { align-self: end; justify-self: center; width: min(290px, 80%); margin-bottom: -90px; }
+
+.phone { display: block; border: 7px solid #0b2a30; border-radius: 34px; background: #0b2a30; box-shadow: 0 24px 50px -22px rgba(10,63,72,.6); overflow: hidden; }
+.phone img { display: block; width: 100%; height: auto; border-radius: 27px; }
+
+.toc { position: sticky; top: 0; z-index: 5; background: rgba(232,236,239,.9); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
+.toc ol { display: flex; gap: 8px; overflow-x: auto; list-style: none; padding: 10px 20px; max-width: 1040px; margin: 0 auto; scrollbar-width: none; }
+.toc a { display: flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px; background: var(--surface); text-decoration: none; font-weight: 700; font-size: 14px; white-space: nowrap; }
+.toc a:hover { background: var(--teal-tint); }
+
+main.wrap { padding-block: 32px 56px; display: grid; gap: 24px; }
+.card { background: var(--surface); border-radius: 24px; box-shadow: var(--shadow); padding: 40px; }
+.idea h2 { font-size: 28px; }
+.flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 22px; padding: 0; list-style: none; }
+.flow li { background: var(--teal-tint); border-radius: 16px; padding: 18px; font-size: 15px; }
+.flow b { display: block; font-size: 18px; color: var(--teal); margin-bottom: 4px; }
+
+.step { display: grid; grid-template-columns: 1fr 250px; gap: 48px; align-items: center; }
+.step.two { grid-template-columns: 1fr 430px; }
+.shots { display: flex; gap: 16px; }
+.shots .phone { flex: 1; }
+.num { display: inline-flex; align-items: center; justify-content: center; min-width: 40px; height: 40px; border-radius: 13px; background: var(--teal); color: #fff; font-weight: 800; font-size: 18px; }
+.step h2 { font-size: clamp(26px, 3.4vw, 34px); font-weight: 800; color: var(--teal); margin: 14px 0 10px; }
+.lead { color: var(--muted); }
+ol.do { counter-reset: s; list-style: none; padding: 0; margin: 20px 0 0; display: grid; gap: 12px; }
+ol.do > li { counter-increment: s; position: relative; padding-left: 42px; }
+ol.do > li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 28px; height: 28px; border-radius: 50%; background: var(--teal-tint); color: var(--teal); font-weight: 800; font-size: 14px; display: grid; place-items: center; }
+ol.do b { white-space: nowrap; }
+h3 { font-size: 18px; margin-top: 22px; }
+h3 + ol.do { margin-top: 12px; }
+.tip { margin-top: 20px; padding: 14px 18px; border-radius: 14px; background: var(--teal-tint); font-size: 16px; }
+.tip.warn { background: var(--coral-tint); }
+.tip b { color: var(--teal); } .tip.warn b { color: var(--coral-dark); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; padding: 0; list-style: none; }
+.chips li { padding: 4px 13px; border-radius: 999px; background: var(--teal-tint); color: var(--teal); font-weight: 700; font-size: 14px; }
+.sum { margin-top: 18px; border: 1px solid var(--line); border-radius: 16px; padding: 12px 18px; font-variant-numeric: tabular-nums; }
+.sum div { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; }
+.sum .t { border-top: 1px solid var(--line); margin-top: 6px; padding-top: 10px; font-weight: 800; }
+.chat { margin-top: 18px; background: #dcf3e4; border-radius: 4px 18px 18px 18px; padding: 14px 18px; font-size: 15px; line-height: 1.5; max-width: 320px; }
+
+dl { display: grid; grid-template-columns: 190px 1fr; gap: 0 20px; margin-top: 16px; }
+dt, dd { padding: 11px 0; border-top: 1px solid var(--line); }
+dt { font-weight: 800; color: var(--teal); }
+.faq h2, .words h2 { font-size: 28px; color: var(--teal); }
+.faq details { border-top: 1px solid var(--line); }
+.faq details:first-of-type { margin-top: 16px; }
+summary { cursor: pointer; min-height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 16px; font-weight: 700; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: '+'; font-size: 24px; color: var(--teal); transition: transform .2s; }
+details[open] summary::after { transform: rotate(45deg); }
+.faq details p { padding: 0 0 16px; color: var(--muted); max-width: 46em; }
+footer { text-align: center; color: var(--muted); font-size: 14px; padding: 0 20px 40px; }
+.print-only { display: none; }
+
+@media (max-width: 820px) {
+  .hero .wrap { grid-template-columns: 1fr; gap: 0; padding-top: calc(env(safe-area-inset-top) + 36px); }
+  .actions { margin-bottom: 36px; }
+  .card { padding: 26px 20px; }
+  .step, .step.two { grid-template-columns: 1fr; gap: 28px; }
+  .step > .phone { width: min(260px, 100%); justify-self: center; }
+  .shots { justify-content: center; gap: 12px; }
+  .shots .phone { max-width: 230px; border-width: 5px; border-radius: 26px; }
+  .shots .phone img { border-radius: 21px; }
+  .flow { grid-template-columns: 1fr 1fr; }
+  dl { grid-template-columns: 1fr; } dd { border: 0; padding-top: 0; } dt { padding-bottom: 2px; }
+}
+@media (max-width: 420px) { .flow { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+
+/* The PDF: A4, a full cover, then two short steps or one long one to a page. */
+@page { size: A4; margin: 13mm 14mm 15mm; }
+@page :first { margin: 0; }
+@media print {
+  body { background: #fff; font-size: 10.5pt; line-height: 1.45; }
+  .screen-only, .toc { display: none !important; }
+  .print-only { display: block; }
+  .wrap { max-width: none; padding: 0; }
+  .hero { height: 297mm; break-after: page; }
+  .hero .wrap { display: block; text-align: center; padding: 24mm 22mm 0; }
+  .hero h1 { font-size: 40pt; }
+  .hero p { font-size: 13.5pt; margin: 5mm auto 0; }
+  .brand { justify-content: center; margin-bottom: 9mm; }
+  .hero .phone { width: 84mm; margin: 13mm auto 0; }
+  main.wrap { display: block; padding: 0; }
+  .card { box-shadow: none; border: 1px solid var(--line); border-radius: 5mm; padding: 7mm; margin-bottom: 5mm; break-inside: avoid; }
+  .step { grid-template-columns: 1fr 47mm; gap: 8mm; }
+  .step.two { grid-template-columns: 1fr 88mm; gap: 7mm; }
+  .phone { border-width: 1.3mm; border-radius: 6mm; box-shadow: none; }
+  .phone img { border-radius: 4.8mm; }
+  .shots { gap: 3mm; }
+  .step h2 { font-size: 18pt; margin: 2.5mm 0 1.5mm; }
+  .num { height: 8mm; min-width: 8mm; border-radius: 2.5mm; font-size: 11pt; }
+  .idea h2, .faq h2, .words h2 { font-size: 18pt; }
+  h3 { font-size: 11.5pt; margin-top: 4mm; }
+  ol.do { margin-top: 3.5mm; gap: 1.8mm; } ol.do > li { padding-left: 8.5mm; }
+  ol.do > li::before { width: 6mm; height: 6mm; font-size: 9pt; }
+  .tip { font-size: 10pt; margin-top: 3.5mm; padding: 2.5mm 4mm; border-radius: 3mm; }
+  .chips li { font-size: 9pt; } .chips { gap: 1.5mm; margin-top: 3mm; }
+  .sum, .chat { font-size: 10pt; margin-top: 3.5mm; padding: 2mm 4mm; }
+  .flow li { font-size: 9.5pt; padding: 3mm 4mm; } .flow b { font-size: 11.5pt; }
+  .flow { margin-top: 4mm; gap: 2.5mm; }
+  dl { grid-template-columns: 42mm 1fr; } dt, dd { padding: 2mm 0; }
+  .faq.card { padding-block: 5mm 3mm; } .faq details:first-of-type { margin-top: 2mm; }
+  #backup { padding-block: 5mm; }
+  .faq details { break-inside: avoid; font-size: 9.8pt; line-height: 1.35; }
+  summary { min-height: 0; padding: 1.6mm 0 .4mm; } summary::after { display: none; }
+  .faq details p { padding-bottom: 1.6mm; max-width: none; }
+  footer { padding: 0; font-size: 8.5pt; }
+}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <div class="brand"><img src="icon-192.png" alt="">Order Tracker</div>
+      <h1>How to use Order Tracker</h1>
+      <p>Keep every client, order, deposit and delivery in one place, and see what you really made each month. This guide takes you from your first client to your first backup.</p>
+      <div class="actions screen-only">
+        <a class="btn btn-light" href="./">Open the app</a>
+        <a class="btn btn-line" href="order-tracker-guide.pdf" download>Download as PDF</a>
+      </div>
+    </div>
+    <div class="phone"><img src="guide/home.webp" width="600" height="1231" alt="The Home screen, showing the total still owed, this month's money in, profit and recent shipments"></div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Guide sections">
+  <ol>
+    <li><a href="#install">1. Install</a></li><li><a href="#setup">2. Set up</a></li><li><a href="#client">3. Clients</a></li>
+    <li><a href="#shipment">4. Shipments</a></li><li><a href="#order">5. Orders</a></li><li><a href="#payment">6. Payments</a></li>
+    <li><a href="#delivery">7. Deliveries</a></li><li><a href="#costs">8. Costs</a></li><li><a href="#owed">9. Who owes me</a></li>
+    <li><a href="#stats">10. Stats</a></li><li><a href="#cancel">11. Cancellations</a></li><li><a href="#backup">12. Backups</a></li><li><a href="#faq">Questions</a></li>
+  </ol>
+</nav>
+
+<main class="wrap">
+  <section class="card idea">
+    <h2>The idea in one minute</h2>
+    <p class="lead" style="margin-top:8px">You buy one big cart for many clients. The app follows the same path.</p>
+    <ol class="flow">
+      <li><b>Client</b>The person you are buying for.</li>
+      <li><b>Shipment</b>One store purchase, such as “Christmas cart”.</li>
+      <li><b>Order</b>One client's share of that shipment, plus your fee.</li>
+      <li><b>Payment</b>The deposit or balance the client pays you.</li>
+    </ol>
+    <p class="tip"><b>Want to practise first?</b> Tap “Just looking? Try the demo” on the welcome screen. The demo uses sample data that never mixes with yours. Leave it any time in Settings.</p>
+  </section>
+
+  <section class="card step" id="install">
+    <div>
+      <span class="num">1</span>
+      <h2>Put the app on your phone</h2>
+      <p class="lead">Open the app's web link in your browser, then add it to your Home Screen. It opens like any other app and works without internet after the first visit.</p>
+      <h3>iPhone</h3>
+      <ol class="do">
+        <li>Tap the Share button. In Safari, tap ••• first if you do not see it. In Edge or Firefox, Share is in the menu.</li>
+        <li>Choose “Add to Home Screen”.</li>
+        <li>Open <b>Orders</b> from your Home Screen and set it up there.</li>
+      </ol>
+      <h3>Android</h3>
+      <ol class="do">
+        <li>Open your browser's menu.</li>
+        <li>Choose “Install” or “Add to Home screen”.</li>
+      </ol>
+      <ul class="chips" aria-label="Works in"><li>Chrome</li><li>Safari</li><li>Edge</li><li>Firefox</li><li>Samsung Internet</li><li>Opera</li></ul>
+      <p class="tip warn"><b>On iPhone, install before you set up.</b> The installed app keeps its own records, separate from the browser.</p>
+    </div>
+    <div class="phone"><img loading="lazy" src="guide/install.webp" width="600" height="1231" alt="The install screen on an iPhone, with the steps for Safari"></div>
+  </section>
+
+  <section class="card step two" id="setup">
+    <div>
+      <span class="num">2</span>
+      <h2>Set up in under a minute</h2>
+      <ol class="do">
+        <li>Type your <b>business name</b>. It appears on the statements you send.</li>
+        <li>Choose a <b>PIN</b> of 4 to 6 numbers and type it again.</li>
+        <li>Tap <b>Start</b>.</li>
+        <li>Next time you open the app, enter your PIN and tap <b>OK</b>.</li>
+      </ol>
+      <p class="tip">Open <b>Settings</b> to choose your main currency and your usual service fee. New orders then fill in the fee for you.</p>
+      <p class="tip warn"><b>A forgotten PIN cannot be recovered.</b> You would have to erase the app and restore a backup, so make backups (step 12).</p>
+    </div>
+    <div class="shots">
+      <div class="phone"><img loading="lazy" src="guide/setup.webp" width="600" height="1231" alt="The Welcome screen with a business name and PIN filled in"></div>
+      <div class="phone"><img loading="lazy" src="guide/lock.webp" width="600" height="1231" alt="The lock screen with its number keypad"></div>
+    </div>
+  </section>
+
+  <section class="card step" id="client">
+    <div>
+      <span class="num">3</span>
+      <h2>Add a client</h2>
+      <ol class="do">
+        <li>Open <b>Clients</b> and tap the coral <b>+ Client</b> button.</li>
+        <li>Type a name or nickname. That is all you need.</li>
+        <li>Add a phone number with the country code, such as +27 or +263, to send statements on WhatsApp.</li>
+        <li>Use notes for sizes or an address, then tap <b>Save client</b>.</li>
+      </ol>
+    </div>
+    <div class="phone"><img loading="lazy" src="guide/client.webp" width="600" height="1231" alt="The New client form with name, phone and notes"></div>
+  </section>
+
+  <section class="card step" id="shipment">
+    <div>
+      <span class="num">4</span>
+      <h2>Create a shipment</h2>
+      <p class="lead">A shipment is one purchase from a store, shared by all the clients in that cart.</p>
+      <ol class="do">
+        <li>Open <b>Shipments</b> and tap <b>+ Shipment</b>.</li>
+        <li>Give it a name you will recognise, such as “Christmas cart”.</li>
+        <li>Enter the store, the purchase date and the currency your clients pay in.</li>
+        <li>Add costs now if you know them, or later (step 8), then save.</li>
+      </ol>
+    </div>
+    <div class="phone"><img loading="lazy" src="guide/shipment.webp" width="600" height="1231" alt="The New shipment form with name, store, date, currency and status"></div>
+  </section>
+
+  <section class="card step" id="order">
+    <div>
+      <span class="num">5</span>
+      <h2>Add each client's order</h2>
+      <ol class="do">
+        <li>Open the shipment and tap <b>+ Add a client's order</b>.</li>
+        <li>Choose the client and type their <b>cart total</b>.</li>
+        <li>Check your service fee. Change the percentage, or tap “Type the fee amount instead”.</li>
+        <li>Add a discount if you are giving one, then save.</li>
+      </ol>
+      <div class="sum" aria-label="Example">
+        <div><span>Cart total</span><span>ZAR 1,200.00</span></div>
+        <div><span>Service fee (10%)</span><span>ZAR 120.00</span></div>
+        <div class="t"><span>Client pays</span><span>ZAR 1,320.00</span></div>
+      </div>
+      <p class="tip">Open a saved order to add WhatsApp screenshots under <b>Items and photos</b>.</p>
+    </div>
+    <div class="phone"><img loading="lazy" src="guide/order.webp" width="600" height="1231" alt="The New order form working out what the client pays"></div>
+  </section>
+
+  <section class="card step two" id="payment">
+    <div>
+      <span class="num">6</span>
+      <h2>Record a payment</h2>
+      <ol class="do">
+        <li>Open the order or the client and tap <b>Record payment</b>.</li>
+        <li>Type the amount, and choose the currency and how they paid.</li>
+        <li>For another currency, enter the rate you really used. It is saved with that payment and never changes.</li>
+        <li>Check which orders it pays, then tap <b>Save</b>.</li>
+      </ol>
+      <p class="tip">One payment can cover several orders. The app pays the oldest first, and you can change the split. Anything extra is <b>kept as credit</b>.</p>
+    </div>
+    <div class="shots">
+      <div class="phone"><img loading="lazy" src="guide/payment.webp" width="600" height="1231" alt="A 600 rand payment being put on an order"></div>
+      <div class="phone"><img loading="lazy" src="guide/order-paid.webp" width="600" height="1231" alt="The order after the deposit, with 720 rand still to pay"></div>
+    </div>
+  </section>
+
+  <section class="card step" id="delivery">
+    <div>
+      <span class="num">7</span>
+      <h2>Keep deliveries up to date</h2>
+      <ol class="do">
+        <li>Open the shipment.</li>
+        <li>Under <b>Move the whole shipment to</b>, choose the new status. Every order in it moves together.</li>
+        <li>If one client's order is different, open that order and change its own status.</li>
+      </ol>
+      <ul class="chips" aria-label="Statuses in order"><li>Not yet purchased</li><li>Purchased</li><li>In transit</li><li>In storage</li><li>Delivered</li></ul>
+      <p class="tip">An order you changed by hand keeps its own status when the shipment moves.</p>
+    </div>
+    <div class="phone"><img loading="lazy" src="guide/shipment-detail.webp" width="600" height="1231" alt="A shipment with its profit, status menu and client orders"></div>
+  </section>
+
+  <section class="card step" id="costs">
+    <div>
+      <span class="num">8</span>
+      <h2>Add your costs to see your profit</h2>
+      <ol class="do">
+        <li>Open the shipment, scroll to <b>Costs</b> and tap <b>+ Add a cost</b>.</li>
+        <li>Choose the type: paid to store, storage fee, courier delivery, refund from store or other.</li>
+        <li>Type what you <b>really paid</b> and save.</li>
+      </ol>
+      <p class="tip"><b>Used a coupon?</b> Enter the lower amount you paid the store. The saving becomes your profit.</p>
+      <p class="tip warn"><b>Profit looks too high?</b> A shipment's costs are probably still missing.</p>
+    </div>
+    <div class="phone"><img loading="lazy" src="guide/cost.webp" width="600" height="1231" alt="The Add a cost panel"></div>
+  </section>
+
+  <section class="card step two" id="owed">
+    <div>
+      <span class="num">9</span>
+      <h2>See who owes you, and remind them</h2>
+      <ol class="do">
+        <li>On Home, tap <b>See who owes me</b>. The biggest balance is at the top.</li>
+        <li>Tap the share button next to a name, or <b>Statement</b> on the client's page.</li>
+        <li>Check the message, then send it yourself.</li>
+      </ol>
+      <div class="chat" aria-label="Example statement"><b>Tari's Boutique</b><br>Statement for Rumbi<br><br>🛍️ Christmas cart<br>Amount due: ZAR 1,320.00<br>Paid: ZAR 600.00<br>Balance: ZAR 720.00<br><br><b>Total still owed: ZAR 720.00</b></div>
+    </div>
+    <div class="shots">
+      <div class="phone"><img loading="lazy" src="guide/owed.webp" width="600" height="1231" alt="The Who owes me list, biggest balance first"></div>
+      <div class="phone"><img loading="lazy" src="guide/client-detail.webp" width="600" height="1231" alt="A client's page with totals, orders and the Statement button"></div>
+    </div>
+  </section>
+
+  <section class="card step" id="stats">
+    <div>
+      <span class="num">10</span>
+      <h2>Understand your numbers</h2>
+      <p class="lead">Open <b>Stats</b> and switch between Month and Year.</p>
+      <dl>
+        <dt>Money in</dt><dd>What clients paid you, minus refunds.</dd>
+        <dt>Billed</dt><dd>What clients must pay for their orders, paid or not.</dd>
+        <dt>Profit</dt><dd>Billed, minus all the shipment's costs. It includes money clients still owe.</dd>
+        <dt>Still owed</dt><dd>Everything clients have not paid yet, as of today.</dd>
+      </dl>
+    </div>
+    <div class="phone"><img loading="lazy" src="guide/stats.webp" width="600" height="1231" alt="The Stats screen with a chart of money in and profit by month"></div>
+  </section>
+
+  <section class="card step" id="cancel">
+    <div>
+      <span class="num">11</span>
+      <h2>When a client cancels</h2>
+      <p class="lead">Open the order and tap <b>Cancel this order</b>. Then say when it happened.</p>
+      <h3>Before you bought it</h3>
+      <p>Choose <b>I refund it</b>, or <b>Keep as credit</b> to use the money on another order.</p>
+      <h3>After you bought it</h3>
+      <p>The deposit stays with you, and the unpaid rest is written off.</p>
+      <p class="tip"><b>Only some items cancelled?</b> Use “Lower the amount due” at the bottom of the order instead.</p>
+    </div>
+    <div class="phone"><img loading="lazy" src="guide/cancel.webp" width="600" height="1231" alt="The Cancel this order panel, with refund and credit choices"></div>
+  </section>
+
+  <section class="card step" id="backup">
+    <div>
+      <span class="num">12</span>
+      <h2>Back up your records</h2>
+      <p class="lead">Your records live only on your phone. A backup is the only way to get them back if the phone is lost or cleared.</p>
+      <ol class="do">
+        <li>Open <b>Settings</b> and tap <b>Back up now</b>.</li>
+        <li>Choose a backup password of at least 6 characters and write it down.</li>
+        <li>Tap <b>Create backup</b>, then save the file to Google Drive or send it to yourself.</li>
+      </ol>
+      <h3>On a new phone</h3>
+      <p>Install and set up the app, then use <b>Restore from a backup</b> in Settings. It replaces what is in the app, and you then use the PIN from when the backup was made.</p>
+      <p class="tip warn"><b>Keep the password safe.</b> Without it, nobody can open the backup.</p>
+    </div>
+    <div class="phone"><img loading="lazy" src="guide/backup.webp" width="600" height="1231" alt="The Back up your data panel"></div>
+  </section>
+
+  <section class="card faq" id="faq">
+    <h2>Common questions</h2>
+    <details><summary>Does it work without internet?</summary><p>Yes, after the first visit. You only need a connection to send statements or save a backup online.</p></details>
+    <details><summary>Who can see my records?</summary><p>They stay on your device and are not sent to us. The PIN locks the app but does not encrypt the records on the phone, so use your phone's own screen lock too.</p></details>
+    <details><summary>Can I use it on two phones?</summary><p>Each phone keeps its own records and they do not sync. You can move everything with a backup, but restoring replaces what is already there.</p></details>
+    <details><summary>I made a mistake. Can I fix it?</summary><p>Yes. Tap the pencil in the top corner of a client, shipment or order. Tap a payment in the client's list to edit or delete it.</p></details>
+    <details><summary>A client paid too much. What now?</summary><p>The extra is kept as their credit. On the client's page, tap “Use credit on unpaid orders” when they order again.</p></details>
+    <details><summary>Can I get my records into a spreadsheet?</summary><p>Yes. In Settings, under “Export to a spreadsheet (CSV)”, choose orders, payments or shipments.</p></details>
+    <details><summary>Which version do I have?</summary><p>Look in the top right corner of the main screens. This guide was made for version 0.2.0.</p></details>
+  </section>
+</main>
+<footer>Order Tracker is free and open source. Pictures show sample data.<br>It is not affiliated with Shein, Takealot, Temu, Amazon or WhatsApp.</footer>
+</body>
+</html>

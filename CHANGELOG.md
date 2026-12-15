@@ -4,8 +4,12 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-15
+
 ### Added
 
+- "How to use the app": a picture guide to every step, opened from the welcome screen, Home (before your first record) and Settings, with a matching PDF to share.
+- The app version in the top right corner of the main screens.
 - The app names the browsers it works in (Chrome, Safari, Edge, Firefox, Samsung Internet, Opera) and shows install steps for the one being used, on the welcome screen, in Settings and on iPhone.
 - Subtle motion: screens ease in, sheets slide, totals count up, chart bars grow. All of it is off when the phone asks for reduced motion.
 - Tap feedback on buttons, cards, tabs and the PIN keypad, with a light vibration on phones that support it.
@@ -21,6 +25,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - iPhone users on Chrome, Edge or Firefox were told to use Safari.
 - Text in the "Forgot PIN" sheet was white on white.
 - Tapping Save twice could save a record twice.
+- "Record payment" could wrap onto two lines, and lists said "1 orders".
 - The cancel sheet could keep an old choice after the order's status changed.
 
 ## [0.1.0] - 2026-12-14
@@ -49,5 +54,6 @@ First working version.
 - Resold items (cancelled stock sold to someone else) are not yet supported in the UI.
 - Partial-cancel adjustments are entered as an amount; the app does not yet suggest the value from items.
 
-[Unreleased]: https://github.com/OWNER/order-tracker/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/OWNER/order-tracker/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/OWNER/order-tracker/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/OWNER/order-tracker/releases/tag/v0.1.0

@@ -58,6 +58,12 @@ src/
   styles/     tokens.css, global.css, motion.css (all animation), fonts.css (bundled Manrope)
 ```
 
+The user guide lives in `public/guide.html`, with its pictures in `public/guide/` and the PDF made from the same page.
+
+**When a screen, label or flow changes:** update the guide's words, then retake the pictures and the PDF with `scripts/make-guide-shots.mjs` and `scripts/make-guide-pdf.mjs` (the first one explains the setup). Rebuild between the two.
+
+**Releases:** bump `version` in `package.json` and `package-lock.json`, move "Unreleased" in the changelog, and update the version named at the end of the guide. `AppVersion` shows the number in the app.
+
 ## Coding rules
 
 1. **One data-access layer.** Screens and components never import Dexie or `db.ts`. They call the repository (`repo.*`) and read with `useLive(() => repo.something())`. This is what lets a fork swap IndexedDB for Supabase, PocketBase or a REST API without touching the UI.
@@ -171,7 +177,7 @@ Rules: coral is never more than one or two elements per screen. Never put white 
 
 ### Components
 
-In `src/ui/components.tsx`: `Header`, `Card`, `LinkCard`, `Fab`, `Money`, `CountMoney` (counts up), `BusyButton`, `Kv` (label/value row), `StatusPill`, `PayPill`, `EmptyState`, `Field`, `TextField`, `MoneyField`, `TextArea`, `SelectField`, `CurrencyField`, `Segmented`, `Sheet` (bottom sheet), `ConfirmSheet`, `Loading`. Buttons are plain `<button>` with the `.btn` classes (`btn-primary`, `btn-secondary`, `btn-ghost`, `btn-danger`, `btn-small`). Save forms with `useSave()` (`{ save, busy }`, ignores repeat taps) and wrap other repository calls in `useSafe()`, so failures show a friendly toast. `InstallCard.tsx` holds `BrowserList`, `InstallOffer` and `InstallHelp`. Reuse these before writing new ones.
+In `src/ui/components.tsx`: `Header` (shows `AppVersion` top right when the screen has no action button), `GuideLink`, `Card`, `LinkCard`, `Fab`, `Money`, `CountMoney` (counts up), `BusyButton`, `Kv` (label/value row), `StatusPill`, `PayPill`, `EmptyState`, `Field`, `TextField`, `MoneyField`, `TextArea`, `SelectField`, `CurrencyField`, `Segmented`, `Sheet` (bottom sheet), `ConfirmSheet`, `Loading`. Buttons are plain `<button>` with the `.btn` classes (`btn-primary`, `btn-secondary`, `btn-ghost`, `btn-danger`, `btn-small`). Save forms with `useSave()` (`{ save, busy }`, ignores repeat taps) and wrap other repository calls in `useSafe()`, so failures show a friendly toast. `InstallCard.tsx` holds `BrowserList`, `InstallOffer` and `InstallHelp`. Reuse these before writing new ones.
 
 Edit forms load data in an outer component and pass it to an inner form that initialises `useState` from it (no copying data into state inside effects).
 

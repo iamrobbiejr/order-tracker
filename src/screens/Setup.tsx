@@ -6,7 +6,7 @@ import type { Settings } from '../domain/types'
 import { hashPin } from '../lib/crypto'
 import { requestPersistence } from '../lib/platform'
 import { clearErrorOnInput, showFirstError } from '../lib/feedback'
-import { BusyButton, TextField } from '../ui/components'
+import { AppVersion, BusyButton, GuideLink, TextField } from '../ui/components'
 import { BrowserList } from '../ui/InstallCard'
 import { IconLock } from '../ui/icons'
 import { useToast } from '../ui/toastContext'
@@ -63,6 +63,7 @@ export function Setup({ onDone }: { onDone: () => void }) {
 
   return (
     <div className="welcome">
+      <AppVersion floating />
       <div className="welcome-top">
         <h1>Welcome</h1>
         <p style={{ marginTop: 8, opacity: 0.9 }}>Track clients, orders and payments. Free, private, works offline.</p>
@@ -86,6 +87,7 @@ export function Setup({ onDone }: { onDone: () => void }) {
           >
             Just looking? Try the demo
           </button>
+          <GuideLink className="btn btn-ghost" />
         </div>
         <div className="stack" style={{ textAlign: 'center' }}>
           <p className="small muted">Works in</p>

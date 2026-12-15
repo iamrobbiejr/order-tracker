@@ -3,7 +3,7 @@ import { repo } from '../data'
 import type { Settings } from '../domain/types'
 import { verifyPin } from '../lib/crypto'
 import { buzz } from '../lib/feedback'
-import { Sheet, TextField } from '../ui/components'
+import { AppVersion, Sheet, TextField } from '../ui/components'
 import { IconBackspace, IconLock } from '../ui/icons'
 
 const FAILS_KEY = 'order-tracker:pin-fails'
@@ -71,6 +71,7 @@ export function Lock({ settings, onUnlock }: { settings: Settings; onUnlock: () 
   const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'ok', '0', 'del']
   return (
     <div className="lock">
+      <AppVersion floating />
       <IconLock />
       <h1>{settings.businessName}</h1>
       <p>Enter your PIN</p>
