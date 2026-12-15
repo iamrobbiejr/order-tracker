@@ -63,6 +63,6 @@ First working version.
 - Resold items (cancelled stock sold to someone else) are not yet supported in the UI.
 - Partial-cancel adjustments are entered as an amount; the app does not yet suggest the value from items.
 
-[Unreleased]: https://github.com/OWNER/order-tracker/compare/v0.2.0...HEAD
-[0.2.0]: https://github.com/OWNER/order-tracker/compare/v0.1.0...v0.2.0
-[0.1.0]: https://github.com/OWNER/order-tracker/releases/tag/v0.1.0
+[Unreleased]: https://github.com/iamrobbiejr/order-tracker/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/iamrobbiejr/order-tracker/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/iamrobbiejr/order-tracker/releases/tag/v0.1.0
