@@ -64,6 +64,8 @@ The user guide lives in `public/guide.html`, with its pictures in `public/guide/
 
 **Icons:** never edit the image files in `public/` by hand. Change the drawing in `scripts/make-icons.mjs` and run `npm run icons`; it also writes the iPhone launch screen tags in `index.html`. Keep artwork in maskable icons inside the central 80%.
 
+**Publishing:** every push to `main` goes live at https://iamrobbiejr.github.io/order-tracker/ through `.github/workflows/deploy.yml`, if lint, tests and the build pass. Treat `main` as production.
+
 **Releases:** bump `version` in `package.json` and `package-lock.json`, move "Unreleased" in the changelog, and update the version named at the end of the guide. `AppVersion` shows the number in the app.
 
 ## Coding rules
